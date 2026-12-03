@@ -4,7 +4,6 @@ import PageLayout from "@/components/layout/PageLayout.astro";
 import CopyAgentPromptButton from "@/components/lima/CopyAgentPromptButton";
 import Layout from "@/layouts/Layout.astro";
 import { getPickMeta, isLimaPickSlug } from "@/lib/lima-workshop";
-import { ogUrl } from "@/lib/og";
 
 export const prerender = false;
 
@@ -14,7 +13,7 @@ if (!isLimaPickSlug(slug)) {
 }
 
 const meta = getPickMeta(slug);
-const image = ogUrl(meta.ogTitle, meta.ogDescription, "lima · veredicto");
+const image = "/images/lima/og-lima.png";
 const title = `${meta.ogTitle} | railly.dev/lima`;
 const description = meta.ogDescription;
 ---

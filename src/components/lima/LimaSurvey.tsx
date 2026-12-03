@@ -3,7 +3,6 @@ import type { LimaTallySummary } from "@/lib/lima-store";
 import {
 	buildAgentPrompt,
 	getPickMeta,
-	LIMA_AGENT_THRESHOLD,
 	LIMA_BRIEF_URL,
 	LIMA_CANONICAL_URL,
 	LIMA_DURATIONS,
@@ -20,6 +19,7 @@ import {
 	type LimaSource,
 	parseLimaFragment,
 } from "@/lib/lima-workshop";
+import LimaScoreboard from "./LimaScoreboard";
 
 interface Props {
 	formToken: string;
@@ -27,6 +27,26 @@ interface Props {
 }
 
 const AGENT_PROMPT = buildAgentPrompt();
+
+const TOPIC_ACCENT: Record<LimaCoreSlug, string> = {
+	taste: "#FF6B5C",
+	harness: "#F59E0B",
+	studio: "#34D399",
+	reverse: "#38BDF8",
+};
+
+const PRICE_PILL: Record<LimaPriceRange, string> = {
+	"s100-140": "S/ 100-140",
+	"s150-190": "S/ 150-190 (~$50)",
+	"s200-plus": "S/ 200+ (con skills)",
+	"free-only": "Solo gratis",
+};
+
+const SCHEDULE_PILL: Record<LimaSchedule, string> = {
+	"sat-am": "Sáb mañana",
+	"sat-pm": "Sáb tarde",
+	weeknight: "Noche L-V",
+};
 
 async function copyText(text: string): Promise<boolean> {
 	try {
@@ -64,6 +84,7 @@ export default function LimaSurvey({ formToken, initialTally }: Props) {
 	const [pickAgent, setPickAgent] = useState<LimaPickSlug | null>(null);
 	const [src, setSrc] = useState<LimaSource>("manual");
 	const [why, setWhy] = useState("");
+	const [showWhy, setShowWhy] = useState(false);
 	const [topic, setTopic] = useState("");
 	const [duration, setDuration] = useState<LimaDuration | null>("3h");
 	const [priceRange, setPriceRange] = useState<LimaPriceRange | null>(null);
@@ -93,7 +114,10 @@ export default function LimaSurvey({ formToken, initialTally }: Props) {
 			setAlt(parsed.alt);
 			setPickAgent(parsed.pick);
 			setSrc("agent");
-			if (parsed.why) setWhy(parsed.why);
+			if (parsed.why) {
+				setWhy(parsed.why);
+				setShowWhy(true);
+			}
 			if (parsed.topic) setTopic(parsed.topic);
 			setSubmitted(null);
 			window.history.replaceState(
@@ -229,19 +253,14 @@ export default function LimaSurvey({ formToken, initialTally }: Props) {
 	};
 
 	const agentMeta = pickAgent ? getPickMeta(pickAgent) : null;
-
-	const tallyRows = [
-		...LIMA_TOPICS.map((t) => ({
-			slug: t.slug as LimaPickSlug,
-			label: t.shortTitle,
-		})),
-		...(tally.human.custom > 0 || tally.agent.custom > 0
-			? [{ slug: "custom" as LimaPickSlug, label: "Otro tema" }]
-			: []),
-	];
+	const activeChipStyle = {
+		borderColor: "#FF3D00",
+		background: "rgba(255, 61, 0, 0.10)",
+		color: "var(--color-foreground)",
+	} as const;
 
 	return (
-		<div className="ed mt-12 flex flex-col gap-14">
+		<div className="ed mt-9 flex flex-col gap-9">
 			{submitted ? (
 				<section
 					aria-live="polite"
@@ -260,8 +279,9 @@ export default function LimaSurvey({ formToken, initialTally }: Props) {
 							<span className="font-mono text-[13px] text-foreground">
 								{email.trim().toLowerCase()}
 							</span>
-							. Si el tema que elegiste sale ganador, te aviso antes de abrir el
-							registro público.
+							{tally.publicUnlocked
+								? ". Si el tema que elegiste sale ganador, te aviso antes de abrir el registro público."
+								: ` (voto #${tally.total}). Faltan ${tally.remainingForPublicBoard} ${tally.remainingForPublicBoard === 1 ? "voto" : "votos"} para destapar el marcador en vivo.`}
 						</p>
 					</div>
 
@@ -314,7 +334,7 @@ export default function LimaSurvey({ formToken, initialTally }: Props) {
 			) : (
 				<form
 					onSubmit={handleSubmit}
-					className="flex flex-col gap-10"
+					className="flex flex-col gap-7"
 					noValidate
 				>
 					{/* Honeypot */}
@@ -332,38 +352,43 @@ export default function LimaSurvey({ formToken, initialTally }: Props) {
 					</div>
 
 					{/* Step 1: Topic */}
-					<section className="flex flex-col gap-4">
+					<section className="flex flex-col gap-3">
 						<div className="flex flex-wrap items-baseline justify-between gap-2">
-							<div className="flex items-baseline gap-3">
+							<div className="flex items-baseline gap-2.5">
 								<span className="ed-num">01</span>
-								<h2 className="font-serif text-[24px] font-normal leading-tight text-foreground">
-									¿Qué tema te serviría de verdad?
+								<h2 className="font-serif text-[22px] font-normal leading-tight text-foreground">
+									Elige el tema
 								</h2>
 							</div>
-							<span className="ed-label">Elige 1 para votar</span>
+							<button
+								type="button"
+								aria-pressed={pick === "custom"}
+								onClick={() => {
+									setPick("custom");
+									setError(null);
+								}}
+								className="ed-label ed-link cursor-pointer"
+							>
+								{pick === "custom" ? "Proponiendo otro tema" : "+ Otro tema"}
+							</button>
 						</div>
 
 						{src === "agent" && agentMeta && (
-							<output className="ed-tile ed-rise flex flex-col gap-2 bg-[var(--ed-wash)] px-4 py-3.5">
-								<div className="flex flex-wrap items-baseline justify-between gap-2">
-									<span className="text-[14px] font-medium text-foreground">
-										Tu agente recomienda: {agentMeta.title}
-									</span>
-									<span className="ed-label">
-										Todavía no se ha enviado nada
-									</span>
-								</div>
-								<p className="text-[13px] leading-relaxed text-foreground-2">
-									Puedes confirmar esa tarjeta, elegir otra distinta o editar la
-									razón abajo antes de enviar.
-								</p>
+							<output className="ed-tile ed-rise flex flex-wrap items-baseline justify-between gap-2 bg-[var(--ed-wash)] px-3.5 py-2.5 text-[13px]">
+								<span className="font-medium text-foreground">
+									Tu agente recomienda: {agentMeta.title}
+								</span>
+								<span className="ed-label">
+									Sin enviar aún · puedes cambiarlo
+								</span>
 							</output>
 						)}
 
-						<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+						<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
 							{LIMA_TOPICS.map((item) => {
 								const selected = pick === item.slug;
 								const isAgentPick = src === "agent" && pickAgent === item.slug;
+								const accent = TOPIC_ACCENT[item.slug];
 								return (
 									<button
 										key={item.slug}
@@ -377,64 +402,69 @@ export default function LimaSurvey({ formToken, initialTally }: Props) {
 										style={
 											selected
 												? {
-														borderColor: "var(--color-foreground)",
-														background: "var(--ed-wash)",
-														boxShadow: "4px 4px 0 var(--ed-shadow-2)",
+														borderColor: accent,
+														background: `color-mix(in oklab, ${accent} 10%, var(--color-background))`,
+														boxShadow: `4px 4px 0 color-mix(in oklab, ${accent} 28%, transparent)`,
 													}
 												: undefined
 										}
-										className={`ed-tile flex cursor-pointer flex-col gap-2.5 p-4 text-left transition-[border-color,background-color,translate,box-shadow] duration-150 ${
+										className={`ed-tile flex cursor-pointer flex-col gap-1.5 px-3.5 py-3 text-left transition-[border-color,background-color,translate,box-shadow] duration-150 ${
 											selected
 												? "-translate-x-px -translate-y-px"
 												: "bg-background hover:border-[var(--ed-line-2)]"
 										}`}
 									>
 										<div className="flex items-center justify-between gap-2">
-											<span className="ed-num">{item.number}</span>
-											<div className="flex items-center gap-2">
+											<span className="inline-flex items-center gap-2">
+												<span
+													aria-hidden="true"
+													className="h-2 w-2 rounded-full"
+													style={{ backgroundColor: accent }}
+												/>
+												<span className="ed-num">{item.number}</span>
+											</span>
+											<div className="flex items-center gap-1.5">
 												{isAgentPick && (
-													<span className="rounded-[3px] border border-[var(--ed-line-2)] bg-background px-1.5 py-0.5 font-mono text-[10.5px] text-foreground">
+													<span className="rounded-[3px] border border-[var(--ed-line-2)] bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground">
 														Tu agente
 													</span>
 												)}
 												{selected && (
-													<span className="rounded-[3px] bg-foreground px-1.5 py-0.5 font-mono text-[10.5px] text-background">
+													<span
+														className="rounded-[3px] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#111110]"
+														style={{ backgroundColor: accent }}
+													>
 														Elegido
 													</span>
 												)}
 											</div>
 										</div>
-										<div className="text-[15px] font-medium leading-snug text-foreground">
+										<div className="text-[14.5px] font-medium leading-snug text-foreground">
 											{item.title}
 										</div>
-										<p className="text-[13.5px] leading-relaxed text-foreground-2">
+										<p className="text-[12.5px] leading-snug text-foreground-2">
 											{item.tagline}
-										</p>
-										<p className="mt-auto border-t border-[var(--ed-line)] pt-2 text-[12px] leading-relaxed text-foreground-3">
-											Sales con: {item.deliverable}
 										</p>
 									</button>
 								);
 							})}
 						</div>
 
-						<div className="flex flex-wrap items-center gap-3 pt-1">
-							<button
-								type="button"
-								aria-pressed={pick === "custom"}
-								onClick={() => {
-									setPick("custom");
-									setError(null);
-								}}
-								className={`ed-label cursor-pointer rounded-[4px] border px-3 py-1.5 transition-colors ${
-									pick === "custom"
-										? "border-foreground bg-[var(--ed-wash)] text-foreground"
-										: "border-[var(--ed-line)] hover:border-[var(--ed-line-2)]"
-								}`}
-							>
-								+ Proponer otro tema
-							</button>
-							{(src === "agent" || pick === "none") && (
+						{pick === "custom" && (
+							<input
+								id={topicId}
+								type="text"
+								maxLength={LIMA_TOPIC_MAX}
+								aria-label="Tema propuesto"
+								placeholder="¿Qué tema propones? (ej. Evals prácticos para agentes)"
+								value={topic}
+								onChange={(e) => setTopic(e.target.value)}
+								className="w-full rounded-[4px] border border-[var(--ed-line-2)] bg-background px-3 py-2 text-[13.5px] text-foreground placeholder:text-foreground-3 focus:border-foreground focus:outline-none"
+							/>
+						)}
+
+						{src === "agent" && (
+							<div className="flex flex-wrap items-center gap-3">
 								<button
 									type="button"
 									aria-pressed={pick === "none"}
@@ -442,41 +472,164 @@ export default function LimaSurvey({ formToken, initialTally }: Props) {
 										setPick("none");
 										setError(null);
 									}}
-									className={`ed-label cursor-pointer rounded-[4px] border px-3 py-1.5 transition-colors ${
-										pick === "none"
-											? "border-foreground bg-[var(--ed-wash)] text-foreground"
-											: "border-[var(--ed-line)] hover:border-[var(--ed-line-2)]"
-									}`}
+									className="ed-label ed-link cursor-pointer"
 								>
-									Ninguno encaja hoy
+									{pick === "none"
+										? "Elegido: ninguno encaja hoy"
+										: "Ninguno encaja hoy"}
+								</button>
+							</div>
+						)}
+
+						{/* Compact Agent Strip */}
+						<div className="ed-art flex flex-col gap-2.5 px-3.5 py-3">
+							<div className="flex flex-wrap items-center justify-between gap-2.5">
+								<div className="min-w-0">
+									<p className="text-[13.5px] font-medium text-foreground">
+										¿No sabes cuál? Pregúntale a tu agente.
+									</p>
+									<p className="text-[12px] text-foreground-3">
+										Claude Code, Codex o ChatGPT · read-only, sin enviar nada.
+									</p>
+								</div>
+								<div className="flex flex-wrap items-center gap-2">
+									<button
+										type="button"
+										onClick={handleCopyPrompt}
+										className="ed-btn ed-btn-ink"
+										style={{
+											minHeight: "2rem",
+											padding: "0.35rem 0.75rem",
+											fontSize: "13px",
+										}}
+									>
+										{copiedPrompt ? "Copiado" : "Copy prompt"}
+									</button>
+									<button
+										type="button"
+										aria-expanded={showPrompt}
+										onClick={() => setShowPrompt((v) => !v)}
+										className="ed-label ed-link cursor-pointer px-1"
+									>
+										{showPrompt ? "Ocultar" : "Ver"}
+									</button>
+									<a href={LIMA_BRIEF_URL} className="ed-label ed-link px-1">
+										/lima.md
+									</a>
+								</div>
+							</div>
+							{showPrompt && (
+								<pre className="max-h-56 overflow-auto rounded-[4px] border border-[var(--ed-line)] bg-background p-2.5 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-foreground-2">
+									{AGENT_PROMPT}
+								</pre>
+							)}
+						</div>
+					</section>
+
+					{/* Step 2: Logistics (compact horizontal pills) */}
+					<section className="flex flex-col gap-3.5 border-t border-[var(--ed-line)] pt-6">
+						<div className="flex items-baseline justify-between gap-2">
+							<div className="flex items-baseline gap-2.5">
+								<span className="ed-num">02</span>
+								<h2 className="font-serif text-[22px] font-normal leading-tight text-foreground">
+									Formato y precio
+								</h2>
+							</div>
+							<span className="ed-label">Solo lo decides tú</span>
+						</div>
+
+						<div className="flex flex-col gap-3">
+							<div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+								<span className="ed-label sm:w-20 sm:shrink-0">Duración</span>
+								<div className="flex flex-wrap gap-2">
+									{LIMA_DURATIONS.map((d) => {
+										const active = duration === d.id;
+										return (
+											<button
+												key={d.id}
+												type="button"
+												aria-pressed={active}
+												onClick={() => setDuration(d.id)}
+												style={active ? activeChipStyle : undefined}
+												className="cursor-pointer rounded-[4px] border border-[var(--ed-line)] bg-background px-3 py-1.5 text-[13px] text-foreground-2 transition-colors hover:border-[var(--ed-line-2)]"
+											>
+												{d.label}
+											</button>
+										);
+									})}
+								</div>
+							</div>
+
+							<div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+								<span className="ed-label sm:w-20 sm:shrink-0">Precio</span>
+								<div className="flex flex-wrap gap-2">
+									{LIMA_PRICE_RANGES.map((p) => {
+										const active = priceRange === p.id;
+										return (
+											<button
+												key={p.id}
+												type="button"
+												aria-pressed={active}
+												onClick={() => setPriceRange(p.id)}
+												style={active ? activeChipStyle : undefined}
+												className="cursor-pointer rounded-[4px] border border-[var(--ed-line)] bg-background px-3 py-1.5 text-[13px] text-foreground-2 transition-colors hover:border-[var(--ed-line-2)]"
+											>
+												{PRICE_PILL[p.id]}
+											</button>
+										);
+									})}
+								</div>
+							</div>
+
+							<div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+								<span className="ed-label sm:w-20 sm:shrink-0">Horario</span>
+								<div className="flex flex-wrap gap-2">
+									{LIMA_SCHEDULES.map((s) => {
+										const active = schedule === s.id;
+										return (
+											<button
+												key={s.id}
+												type="button"
+												aria-pressed={active}
+												onClick={() => setSchedule(s.id)}
+												style={active ? activeChipStyle : undefined}
+												className="cursor-pointer rounded-[4px] border border-[var(--ed-line)] bg-background px-3 py-1.5 text-[13px] text-foreground-2 transition-colors hover:border-[var(--ed-line-2)]"
+											>
+												{SCHEDULE_PILL[s.id]}
+											</button>
+										);
+									})}
+								</div>
+							</div>
+						</div>
+					</section>
+
+					{/* Step 3: Contact + Waitlist */}
+					<section className="flex flex-col gap-3.5 border-t border-[var(--ed-line)] pt-6">
+						<div className="flex items-baseline justify-between gap-2">
+							<div className="flex items-baseline gap-2.5">
+								<span className="ed-num">03</span>
+								<h2 className="font-serif text-[22px] font-normal leading-tight text-foreground">
+									Lista prioritaria
+								</h2>
+							</div>
+							{!showWhy && (
+								<button
+									type="button"
+									onClick={() => setShowWhy(true)}
+									className="ed-label ed-link cursor-pointer"
+								>
+									+ Agregar nota
 								</button>
 							)}
 						</div>
 
-						{pick === "custom" && (
-							<div className="flex flex-col gap-1.5">
-								<label htmlFor={topicId} className="ed-label">
-									¿Qué tema te gustaría ver en Lima? (máx. {LIMA_TOPIC_MAX}{" "}
-									caracteres)
-								</label>
-								<input
-									id={topicId}
-									type="text"
-									maxLength={LIMA_TOPIC_MAX}
-									placeholder="Ej. Evals prácticos para agentes en producción"
-									value={topic}
-									onChange={(e) => setTopic(e.target.value)}
-									className="w-full rounded-[4px] border border-[var(--ed-line-2)] bg-background px-3 py-2 text-[14px] text-foreground placeholder:text-foreground-3 focus:border-foreground focus:outline-none"
-								/>
-							</div>
-						)}
-
-						{(src === "agent" || pick) && (
-							<div className="flex flex-col gap-1.5">
+						{showWhy && (
+							<div className="flex flex-col gap-1">
 								<div className="flex items-baseline justify-between gap-2">
 									<label htmlFor={whyId} className="ed-label">
 										{src === "agent"
-											? "Razón sugerida por tu agente (puedes editarla)"
+											? "Razón de tu agente (editable)"
 											: "¿Qué quieres resolver ese día? (opcional)"}
 									</label>
 									<span className="ed-num">
@@ -487,229 +640,47 @@ export default function LimaSurvey({ formToken, initialTally }: Props) {
 									id={whyId}
 									type="text"
 									maxLength={LIMA_WHY_MAX}
-									placeholder="Ej. Tengo una landing armada con Claude Code y quiero que no parezca template"
+									placeholder="Ej. Tengo una landing con Claude Code y quiero subirle el nivel"
 									value={why}
 									onChange={(e) => setWhy(e.target.value)}
-									className="w-full rounded-[4px] border border-[var(--ed-line)] bg-background px-3 py-2 text-[14px] text-foreground placeholder:text-foreground-3 focus:border-foreground focus:outline-none"
+									className="w-full rounded-[4px] border border-[var(--ed-line)] bg-background px-3 py-2 text-[13.5px] text-foreground placeholder:text-foreground-3 focus:border-foreground focus:outline-none"
 								/>
 							</div>
 						)}
 
-						{/* Secondary Agent Path */}
-						<div className="ed-art mt-2 flex flex-col gap-3 p-4 sm:p-5">
-							<div className="flex flex-wrap items-baseline justify-between gap-2">
-								<span className="ed-label">Modo agente · opcional</span>
-								<a href={LIMA_BRIEF_URL} className="ed-label ed-link">
-									/lima.md
-								</a>
-							</div>
-							<div className="space-y-1">
-								<p className="text-[15px] font-medium text-foreground">
-									¿No sabes cuál elegir? Pregúntale a tu agente.
-								</p>
-								<p className="text-[13.5px] leading-relaxed text-foreground-2">
-									Pega este prompt en Claude Code, Codex, Cursor o ChatGPT. Tu
-									agente no envía nada: revisa tu contexto, te explica qué tema
-									te conviene y te devuelve un link para que tú decidas.
-								</p>
-							</div>
-							<div className="flex flex-wrap items-center gap-2.5 pt-1">
-								<button
-									type="button"
-									onClick={handleCopyPrompt}
-									className="ed-btn ed-btn-ink"
-								>
-									{copiedPrompt
-										? "Prompt copiado"
-										: "Copy prompt para tu agente"}
-								</button>
-								<button
-									type="button"
-									aria-expanded={showPrompt}
-									onClick={() => setShowPrompt((v) => !v)}
-									className="ed-btn"
-								>
-									{showPrompt ? "Ocultar prompt" : "Ver prompt"}
-								</button>
-							</div>
-							{showPrompt && (
-								<pre className="mt-1 max-h-64 overflow-auto rounded-[4px] border border-[var(--ed-line)] bg-background p-3 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-foreground-2">
-									{AGENT_PROMPT}
-								</pre>
-							)}
-						</div>
-					</section>
-
-					{/* Step 2: Logistics */}
-					<section className="flex flex-col gap-6 border-t border-[var(--ed-line)] pt-8">
-						<div className="flex flex-wrap items-baseline justify-between gap-2">
-							<div className="flex items-baseline gap-3">
-								<span className="ed-num">02</span>
-								<h2 className="font-serif text-[24px] font-normal leading-tight text-foreground">
-									Duración, precio y horario
-								</h2>
-							</div>
-							<span className="ed-label">Solo lo decides tú</span>
+						<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+							<input
+								id={emailId}
+								type="email"
+								required
+								aria-label="Tu correo"
+								autoComplete="email"
+								placeholder="tu@correo.com (obligatorio)"
+								value={email}
+								onChange={(e) => setEmail(e.target.value)}
+								className="w-full rounded-[4px] border border-[var(--ed-line-2)] bg-background px-3 py-2 text-[13.5px] text-foreground placeholder:text-foreground-3 focus:border-foreground focus:outline-none"
+							/>
+							<input
+								id={whatsappId}
+								type="tel"
+								aria-label="WhatsApp opcional"
+								autoComplete="tel"
+								placeholder="WhatsApp opcional (+51 999 888 777)"
+								value={whatsapp}
+								onChange={(e) => setWhatsapp(e.target.value)}
+								className="w-full rounded-[4px] border border-[var(--ed-line)] bg-background px-3 py-2 text-[13.5px] text-foreground placeholder:text-foreground-3 focus:border-foreground focus:outline-none"
+							/>
 						</div>
 
-						<div className="flex flex-col gap-2">
-							<span className="ed-label">¿Cuántas horas te parece ideal?</span>
-							<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-								{LIMA_DURATIONS.map((d) => {
-									const active = duration === d.id;
-									return (
-										<button
-											key={d.id}
-											type="button"
-											aria-pressed={active}
-											onClick={() => setDuration(d.id)}
-											style={
-												active
-													? {
-															borderColor: "var(--color-foreground)",
-															background: "var(--ed-wash)",
-															boxShadow: "3px 3px 0 var(--ed-shadow-2)",
-														}
-													: undefined
-											}
-											className="ed-tile flex cursor-pointer flex-col gap-0.5 bg-background px-3.5 py-2.5 text-left transition-colors"
-										>
-											<span className="text-[14px] font-medium text-foreground">
-												{d.label}
-											</span>
-											<span className="text-[12px] text-foreground-3">
-												{d.detail}
-											</span>
-										</button>
-									);
-								})}
-							</div>
-						</div>
-
-						<div className="flex flex-col gap-2">
-							<span className="ed-label">
-								¿Cuánto estarías dispuesto a pagar en Lima? (incluye sala, café
-								y material)
-							</span>
-							<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-								{LIMA_PRICE_RANGES.map((p) => {
-									const active = priceRange === p.id;
-									return (
-										<button
-											key={p.id}
-											type="button"
-											aria-pressed={active}
-											onClick={() => setPriceRange(p.id)}
-											style={
-												active
-													? {
-															borderColor: "var(--color-foreground)",
-															background: "var(--ed-wash)",
-															boxShadow: "3px 3px 0 var(--ed-shadow-2)",
-														}
-													: undefined
-											}
-											className="ed-tile flex cursor-pointer items-baseline justify-between gap-2 bg-background px-3.5 py-2.5 text-left transition-colors"
-										>
-											<span className="text-[14px] font-medium text-foreground">
-												{p.label}
-											</span>
-											<span className="ed-label">{p.detail}</span>
-										</button>
-									);
-								})}
-							</div>
-						</div>
-
-						<div className="flex flex-col gap-2">
-							<span className="ed-label">¿Qué horario te funciona mejor?</span>
-							<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-								{LIMA_SCHEDULES.map((s) => {
-									const active = schedule === s.id;
-									return (
-										<button
-											key={s.id}
-											type="button"
-											aria-pressed={active}
-											onClick={() => setSchedule(s.id)}
-											style={
-												active
-													? {
-															borderColor: "var(--color-foreground)",
-															background: "var(--ed-wash)",
-															boxShadow: "3px 3px 0 var(--ed-shadow-2)",
-														}
-													: undefined
-											}
-											className="ed-tile flex cursor-pointer flex-col gap-0.5 bg-background px-3.5 py-2.5 text-left transition-colors"
-										>
-											<span className="text-[14px] font-medium text-foreground">
-												{s.label}
-											</span>
-											<span className="text-[12px] text-foreground-3">
-												{s.detail}
-											</span>
-										</button>
-									);
-								})}
-							</div>
-						</div>
-					</section>
-
-					{/* Step 3: Contact + Waitlist */}
-					<section className="flex flex-col gap-4 border-t border-[var(--ed-line)] pt-8">
-						<div className="flex flex-wrap items-baseline justify-between gap-2">
-							<div className="flex items-baseline gap-3">
-								<span className="ed-num">03</span>
-								<h2 className="font-serif text-[24px] font-normal leading-tight text-foreground">
-									Lista prioritaria
-								</h2>
-							</div>
-							<span className="ed-label">1 voto por correo</span>
-						</div>
-
-						<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-							<div className="flex flex-col gap-1.5">
-								<label htmlFor={emailId} className="ed-label">
-									Tu correo (obligatorio)
-								</label>
-								<input
-									id={emailId}
-									type="email"
-									required
-									autoComplete="email"
-									placeholder="tu@correo.com"
-									value={email}
-									onChange={(e) => setEmail(e.target.value)}
-									className="w-full rounded-[4px] border border-[var(--ed-line-2)] bg-background px-3 py-2 text-[14px] text-foreground placeholder:text-foreground-3 focus:border-foreground focus:outline-none"
-								/>
-							</div>
-
-							<div className="flex flex-col gap-1.5">
-								<label htmlFor={whatsappId} className="ed-label">
-									WhatsApp (opcional, para avisarte primero)
-								</label>
-								<input
-									id={whatsappId}
-									type="tel"
-									autoComplete="tel"
-									placeholder="+51 999 888 777"
-									value={whatsapp}
-									onChange={(e) => setWhatsapp(e.target.value)}
-									className="w-full rounded-[4px] border border-[var(--ed-line)] bg-background px-3 py-2 text-[14px] text-foreground placeholder:text-foreground-3 focus:border-foreground focus:outline-none"
-								/>
-							</div>
-						</div>
-
-						<label className="flex cursor-pointer items-start gap-2.5 pt-1 text-[13.5px] leading-relaxed text-foreground-2">
+						<label className="flex cursor-pointer items-start gap-2 text-[12.5px] leading-relaxed text-foreground-2">
 							<input
 								type="checkbox"
 								checked={tasteOptIn}
 								onChange={(e) => setTasteOptIn(e.target.checked)}
-								className="mt-1 h-4 w-4 shrink-0 accent-foreground"
+								className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-foreground"
 							/>
 							<span>
-								Avísame también cuando abra la próxima edición de{" "}
+								Avísame también de la próxima edición online de{" "}
 								<a
 									href="https://tastehacking.dev"
 									target="_blank"
@@ -717,156 +688,43 @@ export default function LimaSurvey({ formToken, initialTally }: Props) {
 									className="ed-link text-foreground"
 								>
 									tastehacking.dev
-								</a>{" "}
-								(si ya estás en esa waitlist, tendrás invitación prioritaria con
-								descuento).
+								</a>
+								.
 							</span>
 						</label>
 
 						{error && (
 							<p
 								role="alert"
-								className="rounded-[4px] border border-foreground/40 bg-[var(--ed-wash)] px-3.5 py-2.5 text-[13.5px] text-foreground"
+								className="rounded-[4px] border border-foreground/40 bg-[var(--ed-wash)] px-3 py-2 text-[13px] text-foreground"
 							>
 								{error}
 							</p>
 						)}
 
-						<div className="flex flex-wrap items-center gap-3 pt-1">
+						<div className="flex flex-wrap items-center gap-3 pt-0.5">
 							<button
 								type="submit"
 								disabled={submitting}
-								className="ed-btn ed-btn-ink disabled:opacity-60"
+								style={{
+									backgroundColor: "#FF3D00",
+									borderColor: "#FF3D00",
+									color: "#fbfaf7",
+									boxShadow: "3px 3px 0 rgba(255, 61, 0, 0.28)",
+								}}
+								className="ed-btn disabled:opacity-60"
 							>
 								{submitting
 									? "Guardando..."
 									: "Enviar voto y entrar a la lista"}
 							</button>
-							<span className="ed-label">
-								Sin spam. Solo aviso de fecha y cupos.
-							</span>
+							<span className="ed-label">1 voto por correo · sin spam</span>
 						</div>
 					</section>
 				</form>
 			)}
 
-			{/* Scoreboard: Humanos vs Agentes */}
-			<section className="flex flex-col gap-5 border-t border-[var(--ed-line)] pt-10">
-				<div className="flex flex-wrap items-baseline justify-between gap-2">
-					<div className="flex items-baseline gap-3">
-						<span className="ed-num">04</span>
-						<h2 className="font-serif text-[24px] font-normal leading-tight text-foreground">
-							Marcador: humanos vs agentes
-						</h2>
-					</div>
-					<span className="ed-num">
-						{tally.total} {tally.total === 1 ? "voto" : "votos"}
-					</span>
-				</div>
-
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<div className="ed-tile flex flex-col gap-3 p-4">
-						<div className="flex items-baseline justify-between">
-							<span className="text-[14px] font-medium text-foreground">
-								Voto humano
-							</span>
-							<span className="ed-num">{tally.total}</span>
-						</div>
-						<div className="flex flex-col gap-2.5">
-							{tallyRows.map((row) => {
-								const count = tally.human[row.slug];
-								const pct =
-									tally.total > 0 ? Math.round((count / tally.total) * 100) : 0;
-								return (
-									<div key={row.slug} className="flex flex-col gap-1">
-										<div className="flex items-baseline justify-between gap-2 text-[13px]">
-											<span className="text-foreground-2">{row.label}</span>
-											<span className="ed-num">
-												{count} ({pct}%)
-											</span>
-										</div>
-										<div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--ed-line)]">
-											<div
-												className="h-full bg-foreground transition-[width] duration-300"
-												style={{ width: `${pct}%` }}
-											/>
-										</div>
-									</div>
-								);
-							})}
-						</div>
-					</div>
-
-					<div className="ed-tile flex flex-col gap-3 p-4">
-						<div className="flex items-baseline justify-between">
-							<span className="text-[14px] font-medium text-foreground">
-								Modo agente (autodeclarado)
-							</span>
-							<span className="ed-num">
-								{tally.agentUnlocked
-									? `${tally.agentTotal}`
-									: `${tally.agentTotal}/${LIMA_AGENT_THRESHOLD}`}
-							</span>
-						</div>
-
-						{tally.agentUnlocked ? (
-							<>
-								<div className="flex flex-col gap-2.5">
-									{tallyRows.map((row) => {
-										const count = tally.agent[row.slug];
-										const pct =
-											tally.agentTotal > 0
-												? Math.round((count / tally.agentTotal) * 100)
-												: 0;
-										return (
-											<div key={row.slug} className="flex flex-col gap-1">
-												<div className="flex items-baseline justify-between gap-2 text-[13px]">
-													<span className="text-foreground-2">{row.label}</span>
-													<span className="ed-num">
-														{count} ({pct}%)
-													</span>
-												</div>
-												<div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--ed-line)]">
-													<div
-														className="h-full bg-foreground/70 transition-[width] duration-300"
-														style={{ width: `${pct}%` }}
-													/>
-												</div>
-											</div>
-										);
-									})}
-								</div>
-								<p className="mt-auto border-t border-[var(--ed-line)] pt-2.5 text-[12.5px] text-foreground-3">
-									<span className="font-mono text-foreground">
-										{tally.overrideRate}%
-									</span>{" "}
-									cambió lo que le recomendó su agente antes de votar.
-								</p>
-							</>
-						) : (
-							<div className="ed-art flex flex-1 flex-col justify-between gap-3 p-3.5">
-								<p className="text-[13px] leading-relaxed text-foreground-2">
-									{tally.remainingForAgentBoard === 1 ? "Falta " : "Faltan "}
-									<span className="font-mono text-foreground">
-										{tally.remainingForAgentBoard}
-									</span>{" "}
-									{tally.remainingForAgentBoard === 1 ? "voto" : "votos"} usando
-									el modo agente para abrir esta columna y ver qué porcentaje le
-									hace caso a su agente.
-								</p>
-								<div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--ed-line)]">
-									<div
-										className="h-full bg-foreground transition-[width] duration-300"
-										style={{
-											width: `${Math.min(100, Math.round((tally.agentTotal / LIMA_AGENT_THRESHOLD) * 100))}%`,
-										}}
-									/>
-								</div>
-							</div>
-						)}
-					</div>
-				</div>
-			</section>
+			<LimaScoreboard tally={tally} />
 		</div>
 	);
 }

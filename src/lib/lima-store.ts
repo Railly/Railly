@@ -10,6 +10,7 @@ import {
 	LIMA_AGENT_THRESHOLD,
 	LIMA_MAX_BODY_BYTES,
 	LIMA_PICK_SLUGS,
+	LIMA_PUBLIC_THRESHOLD,
 	type LimaPickSlug,
 	type ValidLimaSubmission,
 	validateLimaSubmission,
@@ -51,6 +52,9 @@ export interface StoredLimaVote {
 
 export interface LimaTallySummary {
 	total: number;
+	publicUnlocked: boolean;
+	publicThreshold: number;
+	remainingForPublicBoard: number;
 	agentTotal: number;
 	overrideTotal: number;
 	overrideRate: number;
@@ -218,6 +222,9 @@ export async function getLimaTally(
 	if (!kv) {
 		return {
 			total: 0,
+			publicUnlocked: false,
+			publicThreshold: LIMA_PUBLIC_THRESHOLD,
+			remainingForPublicBoard: LIMA_PUBLIC_THRESHOLD,
 			agentTotal: 0,
 			overrideTotal: 0,
 			overrideRate: 0,
@@ -235,14 +242,17 @@ export async function getLimaTally(
 		kv.hgetall<Record<string, unknown>>(KEYS.meta),
 	]);
 
-	for (const slug of LIMA_PICK_SLUGS) {
-		human[slug] = toNonNegInt(humanRaw?.[slug]);
-	}
-
 	const total = toNonNegInt(metaRaw?.total);
+	const publicUnlocked = total >= LIMA_PUBLIC_THRESHOLD;
 	const agentTotal = toNonNegInt(metaRaw?.agentTotal);
 	const overrideTotal = toNonNegInt(metaRaw?.overrideTotal);
 	const agentUnlocked = agentTotal >= LIMA_AGENT_THRESHOLD;
+
+	if (publicUnlocked) {
+		for (const slug of LIMA_PICK_SLUGS) {
+			human[slug] = toNonNegInt(humanRaw?.[slug]);
+		}
+	}
 
 	if (agentUnlocked) {
 		for (const slug of LIMA_PICK_SLUGS) {
@@ -252,6 +262,9 @@ export async function getLimaTally(
 
 	return {
 		total,
+		publicUnlocked,
+		publicThreshold: LIMA_PUBLIC_THRESHOLD,
+		remainingForPublicBoard: Math.max(0, LIMA_PUBLIC_THRESHOLD - total),
 		agentTotal,
 		overrideTotal,
 		overrideRate:

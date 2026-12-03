@@ -1,6 +1,13 @@
 export const LIMA_CANONICAL_URL = "https://www.railly.dev/lima";
 export const LIMA_BRIEF_URL = "https://www.railly.dev/lima.md";
+export const LIMA_PUBLIC_THRESHOLD = 15;
 export const LIMA_AGENT_THRESHOLD = 10;
+export const LIMA_STATS = {
+	seats: 12,
+	waitlistCount: 48,
+	editionOneCount: 21,
+	priceRangeLabel: "S/ 150-190",
+} as const;
 export const LIMA_WHY_MAX = 120;
 export const LIMA_TOPIC_MAX = 60;
 export const LIMA_MAX_BODY_BYTES = 4096;
