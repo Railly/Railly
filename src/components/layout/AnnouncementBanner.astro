@@ -1,56 +1,316 @@
 ---
 interface Props {
 	href: string;
-	eyebrow?: string;
-	text: string;
+	city?: string;
+	detail?: string;
 	cta?: string;
 	dismissKey?: string;
 }
 
 const {
 	href,
-	eyebrow,
-	text,
-	cta = "Votar o preguntar a tu agente",
+	city = "Lima",
+	detail = "12 sillas · 48 en waitlist",
+	cta = "Elegir tema",
 	dismissKey = "banner-dismissed-lima-2026",
 } = Astro.props;
 const external = href.startsWith("http");
+
+const PERU_CONTOUR_PATH =
+	"M 6.3 9.0 L 6.9 7.1 L 7.1 7.3 L 7.5 6.5 L 9.4 5.9 L 11.0 4.3 L 11.3 3.4 L 11.6 3.4 L 11.6 2.8 L 11.0 2.1 L 11.7 2.0 L 12.8 2.7 L 13.1 3.4 L 14.0 3.9 L 14.2 4.5 L 14.8 4.8 L 14.9 5.5 L 16.0 5.7 L 16.9 5.2 L 17.5 5.6 L 18.2 5.3 L 19.5 6.0 L 18.5 7.7 L 19.2 7.8 L 19.6 8.6 L 18.6 8.3 L 15.2 9.8 L 14.6 11.3 L 14.8 11.8 L 13.9 12.4 L 13.9 13.1 L 13.5 13.5 L 15.1 15.7 L 14.7 16.3 L 16.1 16.5 L 16.2 17.2 L 17.6 17.2 L 18.7 16.4 L 18.6 18.8 L 20.2 18.7 L 21.6 21.1 L 21.0 22.9 L 21.4 23.7 L 20.6 24.6 L 20.9 25.2 L 20.6 25.7 L 19.7 25.3 L 20.0 26.0 L 19.5 26.0 L 20.4 26.4 L 20.4 26.7 L 21.1 26.8 L 19.6 29.9 L 19.0 30.0 L 17.5 29.0 L 17.3 28.4 L 11.8 25.6 L 10.0 23.6 L 10.1 22.5 L 8.5 19.7 L 7.9 19.2 L 5.8 14.5 L 4.3 12.3 L 2.5 11.1 L 3.0 10.6 L 2.5 9.9 L 2.4 8.5 L 3.5 7.3 L 4.0 7.2 L 4.1 7.9 L 3.5 8.2 L 3.6 8.8 L 4.9 8.7 L 5.8 9.6 Z";
 ---
 
 <div
 	id="announcement-banner"
 	data-dismiss-key={dismissKey}
-	class="relative z-30 border-b border-[var(--ed-line)] bg-foreground text-background"
+	class="capsule-wrap"
 >
-	<div class="mx-auto flex max-w-[42rem] items-center justify-between gap-3 px-6 py-2.5 pr-11 text-[13px] leading-snug">
+	<div class="capsule">
 		<a
 			href={href}
 			target={external ? "_blank" : undefined}
 			rel={external ? "noopener noreferrer" : undefined}
-			class="group flex flex-wrap items-center gap-x-2.5 gap-y-1 text-background"
+			class="capsule-link"
 		>
-			{eyebrow && (
-				<span class="rounded-[3px] border border-background/25 px-1.5 py-0.5 font-mono text-[11px] tracking-[0.02em] text-background/90">
-					{eyebrow}
-				</span>
-			)}
-			<span>{text}</span>
-			<span class="font-mono text-[12px] underline decoration-background/50 underline-offset-4 group-hover:decoration-background">
-				{cta} <span aria-hidden="true">&rarr;</span>
+			<span class="logo-pair" aria-hidden="true">
+				<img
+					class="logo-hack0"
+					src="/images/lima/hack0-icon.svg"
+					alt=""
+					width="18"
+					height="18"
+				/>
+				<span class="logo-x">&times;</span>
+				<img
+					class="logo-avatar"
+					src="/images/lima/railly-hugo.webp"
+					alt=""
+					width="19"
+					height="19"
+				/>
+			</span>
+
+			<span class="capsule-sep" aria-hidden="true" />
+
+			<span class="capsule-loc">
+				<svg
+					class="peru-svg"
+					width="14"
+					height="19"
+					viewBox="0 0 24 32"
+					fill="none"
+					aria-hidden="true"
+				>
+					<path
+						d={PERU_CONTOUR_PATH}
+						fill="currentColor"
+						fill-opacity="0.16"
+						stroke="currentColor"
+						stroke-width="1.35"
+						stroke-linejoin="round"
+					/>
+					<circle cx="8.8" cy="20.4" r="3.4" fill="#FF3D00" fill-opacity="0.28" />
+					<circle cx="8.8" cy="20.4" r="1.8" fill="#FF3D00" />
+				</svg>
+				<span>{city}</span>
+			</span>
+
+			<span class="capsule-copy">
+				<strong>
+					Workshop<span class="capsule-presencial"> presencial</span>
+				</strong>
+				{detail && <span class="capsule-detail"> &middot; {detail}</span>}
+			</span>
+
+			<span class="capsule-cta">
+				{cta} <span class="capsule-arr" aria-hidden="true">&rarr;</span>
 			</span>
 		</a>
+
 		<button
 			id="banner-close"
 			type="button"
-			class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-background/70 transition-opacity hover:text-background"
+			class="capsule-close"
 			aria-label="Cerrar anuncio"
 		>
-			<svg width="13" height="13" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<path d="M1 1L13 13M1 13L13 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+			<svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+				<path
+					d="M2 2L12 12M2 12L12 2"
+					stroke="currentColor"
+					stroke-width="1.6"
+					stroke-linecap="round"
+				/>
 			</svg>
 		</button>
 	</div>
 </div>
+
+<style>
+	.capsule-wrap {
+		position: relative;
+		z-index: 30;
+		display: flex;
+		justify-content: center;
+		padding: 12px 16px 0;
+	}
+
+	.capsule {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		max-width: 100%;
+		padding: 5px 7px 5px 10px;
+		border-radius: 999px;
+		background: linear-gradient(
+			180deg,
+			rgba(255, 253, 249, 0.96),
+			rgba(244, 241, 234, 0.96)
+		);
+		border: 1px solid rgba(22, 20, 17, 0.12);
+		box-shadow:
+			0 1px 0 rgba(255, 255, 255, 0.8) inset,
+			0 8px 24px rgba(22, 20, 17, 0.08),
+			0 0 0 1px rgba(255, 61, 0, 0.08);
+		transition: border-color 180ms ease, box-shadow 180ms ease;
+	}
+
+	.capsule:hover {
+		border-color: rgba(255, 61, 0, 0.34);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.capsule {
+			background: linear-gradient(
+				180deg,
+				rgba(29, 26, 22, 0.96),
+				rgba(19, 17, 14, 0.96)
+			);
+			border-color: rgba(235, 231, 223, 0.13);
+			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.06) inset,
+				0 10px 30px rgba(0, 0, 0, 0.45),
+				0 0 0 1px rgba(255, 61, 0, 0.08);
+		}
+
+		.capsule:hover {
+			border-color: rgba(255, 61, 0, 0.42);
+			box-shadow:
+				0 1px 0 rgba(255, 255, 255, 0.08) inset,
+				0 10px 30px rgba(0, 0, 0, 0.5),
+				0 0 0 1px rgba(255, 61, 0, 0.18);
+		}
+	}
+
+	.capsule-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		min-width: 0;
+		font-size: 12.5px;
+		line-height: 1;
+		text-decoration: none;
+		color: var(--color-foreground);
+		white-space: nowrap;
+	}
+
+	.logo-pair {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		flex-shrink: 0;
+	}
+
+	.logo-hack0 {
+		width: 18px;
+		height: 18px;
+		border-radius: 4px;
+		display: block;
+		flex-shrink: 0;
+	}
+
+	.logo-avatar {
+		width: 19px;
+		height: 19px;
+		border-radius: 999px;
+		object-fit: cover;
+		border: 1px solid color-mix(in oklab, var(--color-foreground) 22%, transparent);
+		display: block;
+		flex-shrink: 0;
+	}
+
+	.logo-x {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--color-foreground-3);
+	}
+
+	.capsule-sep {
+		width: 1px;
+		height: 14px;
+		background: color-mix(in oklab, var(--color-foreground) 14%, transparent);
+		flex-shrink: 0;
+	}
+
+	.capsule-loc {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		font-weight: 500;
+		color: var(--color-foreground);
+		flex-shrink: 0;
+	}
+
+	.peru-svg {
+		display: block;
+		flex-shrink: 0;
+	}
+
+	.capsule-copy {
+		color: var(--color-foreground-2);
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.capsule-copy strong {
+		color: var(--color-foreground);
+		font-weight: 500;
+	}
+
+	.capsule-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 5px 10px;
+		border-radius: 999px;
+		background: #ff3d00;
+		color: #ffffff;
+		font-size: 11.5px;
+		font-weight: 500;
+		letter-spacing: -0.01em;
+		flex-shrink: 0;
+		transition: background-color 160ms ease;
+	}
+
+	.capsule-link:hover .capsule-cta {
+		background: #ff511a;
+	}
+
+	.capsule-arr {
+		display: inline-block;
+		transition: transform 160ms ease;
+	}
+
+	.capsule-link:hover .capsule-arr {
+		transform: translateX(2px);
+	}
+
+	.capsule-close {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 999px;
+		border: 0;
+		background: transparent;
+		color: var(--color-foreground-3);
+		cursor: pointer;
+		flex-shrink: 0;
+		transition: color 150ms ease, background-color 150ms ease;
+	}
+
+	.capsule-close:hover {
+		color: var(--color-foreground);
+		background: color-mix(in oklab, var(--color-foreground) 8%, transparent);
+	}
+
+	@media (max-width: 720px) {
+		.capsule-detail {
+			display: none;
+		}
+		.capsule-link {
+			gap: 8px;
+			font-size: 12px;
+		}
+	}
+
+	@media (max-width: 460px) {
+		.capsule-wrap {
+			padding: 10px 10px 0;
+		}
+		.capsule {
+			padding: 4px 6px 4px 8px;
+		}
+		.capsule-sep,
+		.capsule-presencial {
+			display: none;
+		}
+		.capsule-cta {
+			padding: 4px 9px;
+			font-size: 11px;
+		}
+	}
+</style>
 
 <script is:inline>
 (function() {
