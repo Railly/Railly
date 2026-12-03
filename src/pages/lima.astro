@@ -7,7 +7,7 @@ import Layout from "@/layouts/Layout.astro";
 import { resolveLimaKv, resolveLimaSecret } from "@/lib/lima-kv";
 import { getCachedLimaTally, getLimaTally } from "@/lib/lima-store";
 import { signLimaFormToken } from "@/lib/lima-token";
-import { ogUrl } from "@/lib/og";
+import { LIMA_STATS } from "@/lib/lima-workshop";
 
 export const prerender = false;
 
@@ -24,37 +24,108 @@ const initialTally = await getCachedLimaTally(resolveLimaKv()).catch(() =>
 	getLimaTally(null),
 );
 
-const title = "Workshop presencial en Lima | Railly Hugo";
+const title = "Workshop presencial en Lima · hack0.dev × Railly Hugo";
 const description =
-	"Ayúdame a definir el próximo workshop presencial de 12 cupos en Lima con hack0.dev. Vota el tema o pregúntale a tu agente cuál te conviene más.";
-const image = ogUrl(
-	"Workshop presencial en Lima",
-	"12 cupos, formato lab práctico con hack0.dev. Vota el tema o pregúntale a tu agente.",
-	"lima · hack0",
-);
+	"hack0.dev y Railly Hugo presentan el primer workshop presencial en Lima (12 sillas en mesa). 48 en waitlist prioritaria con descuento. Vota el tema o pregúntale a tu agente.";
+const image = "/images/lima/og-lima.png";
 ---
 
 <Layout title={title} description={description} image={image}>
 	<PageLayout>
-		<div lang="es">
+		<div lang="es" class="relative">
+			{/* Subtle warm studio tint behind the co-brand hero so dark mode feels alive */}
+			<div
+				aria-hidden="true"
+				class="pointer-events-none absolute -inset-x-8 -top-12 h-72 rounded-full opacity-90 blur-3xl"
+				style="background: radial-gradient(ellipse 65% 60% at 22% 18%, rgba(255, 61, 0, 0.11), transparent 72%);"
+			/>
+
+			{/* Co-brand presenter lockup */}
+			<div class="ed relative mb-5 flex flex-wrap items-center justify-between gap-3">
+				<div class="inline-flex flex-wrap items-center gap-2.5 text-[13px] text-foreground">
+					<a
+						href="https://hack0.dev"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center gap-2 font-medium transition-opacity hover:opacity-85"
+					>
+						<img
+							src="/images/lima/hack0-icon.svg"
+							alt="hack0.dev"
+							width="22"
+							height="22"
+							class="h-[22px] w-[22px] rounded-[4px] shadow-[2px_2px_0_var(--ed-shadow-2)]"
+						/>
+						<span>hack0.dev</span>
+					</a>
+					<span class="font-mono text-[12px] text-foreground-3">×</span>
+					<span class="inline-flex items-center gap-2 font-medium">
+						<img
+							src="/images/lima/railly-hugo.webp"
+							alt="Railly Hugo"
+							width="22"
+							height="22"
+							class="h-[22px] w-[22px] rounded-full border border-[var(--ed-line-2)] object-cover"
+						/>
+						<span>Railly Hugo</span>
+					</span>
+					<span class="ed-label">presentan</span>
+				</div>
+
+				<span class="inline-flex items-center gap-1.5 rounded-[4px] border border-[#FF3D00]/35 bg-[#FF3D00]/10 px-2 py-0.5 font-mono text-[11px] text-foreground">
+					<span class="h-1.5 w-1.5 rounded-full bg-[#FF3D00]" aria-hidden="true" />
+					Presencial · Lima, Perú
+				</span>
+			</div>
+
 			<PageHero
-				eyebrow={["Lima, Perú", "Presencial · 12 cupos", "Con hack0.dev"]}
-				title="Workshop presencial en Lima"
+				title="Workshop presencial en Lima."
+				class="relative gap-4"
 				ink={false}
 			>
 				<Fragment slot="lede">
-					Estoy armando un lab práctico para 12 personas en Lima junto a{" "}
-					<a href="https://hack0.dev" target="_blank" rel="noopener noreferrer" class="ed-link text-foreground">hack0.dev</a>{" "}
-					y Crafter Station. Antes de cerrar fecha y sala, vota qué tema te
-					serviría más o deja que tu agente diagnostique cuál te conviene.
+					12 sillas alrededor de una mesa con tu laptop. La ed. 01 online juntó a{" "}
+					{LIMA_STATS.editionOneCount} personas y las{" "}
+					<span class="text-foreground">{LIMA_STATS.waitlistCount} de la waitlist</span> de{" "}
+					<a href="https://tastehacking.dev" target="_blank" rel="noopener noreferrer" class="ed-link text-foreground">tastehacking.dev</a>{" "}
+					van primero con descuento. Tú eliges qué construimos.
 				</Fragment>
+
 				<StatStrip
+					cols={4}
 					stats={[
-						{ label: "Cupos en mesa", value: "12" },
-						{ label: "Formato objetivo", value: "3 h" },
-						{ label: "Rango estimado", value: "S/ 150-190" },
+						{ label: "Sillas", value: String(LIMA_STATS.seats) },
+						{ label: "Waitlist", value: String(LIMA_STATS.waitlistCount) },
+						{ label: "Edición 01", value: String(LIMA_STATS.editionOneCount) },
+						{ label: "Objetivo", value: LIMA_STATS.priceRangeLabel },
 					]}
 				/>
+
+				{/* Editorial visual strip: 12-seat risograph blueprint + real Lima stage photo */}
+				<div class="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-12">
+					<figure class="ed-tile relative overflow-hidden sm:col-span-7" style="height: 184px; background: #f4f1ea;">
+						<img
+							src="/images/lima/table-12-cream.webp"
+							alt="Plano editorial de una mesa con 12 sillas simétricas, 12 laptops y una silla resaltada en vermilion"
+							loading="eager"
+							style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;"
+						/>
+						<figcaption class="absolute bottom-2 left-2.5 rounded-[3px] bg-[#13110f]/85 px-2 py-0.5 font-mono text-[10.5px] text-[#f5f1e8]">
+							12 sillas · 12 laptops · una mesa
+						</figcaption>
+					</figure>
+					<figure class="ed-tile relative overflow-hidden sm:col-span-5" style="height: 184px;">
+						<img
+							src="/images/lima/lima-stage.webp"
+							alt="Railly Hugo dictando una sesión en vivo en Lima frente a builders con laptops"
+							loading="eager"
+							style="width: 100%; height: 100%; object-fit: cover; object-position: 55% 28%;"
+						/>
+						<figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 py-2 font-mono text-[10.5px] text-[#f5f1e8]">
+							En vivo · Lima, Perú
+						</figcaption>
+					</figure>
+				</div>
 			</PageHero>
 
 			<LimaSurvey client:load formToken={formToken} initialTally={initialTally} />

@@ -10,7 +10,7 @@ import {
 	type StoredLimaVote,
 } from "./lima-store";
 import { signLimaFormToken } from "./lima-token";
-import { LIMA_AGENT_THRESHOLD } from "./lima-workshop";
+import { LIMA_AGENT_THRESHOLD, LIMA_PUBLIC_THRESHOLD } from "./lima-workshop";
 
 const SECRET = "unit-test-secret";
 const ORIGIN = "https://www.railly.dev";
@@ -253,8 +253,13 @@ describe("handleLimaPost security & tally invariants", () => {
 		expect(attacker.status).toBe(200);
 		expect(attacker.body.editToken).toBeUndefined();
 		expect(resendCalls).toHaveLength(1);
-		expect((await getLimaTally(kv)).human.taste).toBe(1);
-		expect((await getLimaTally(kv)).human.reverse).toBe(0);
+		expect(
+			(await kv.hgetall<Record<string, number>>("lima:tally:human"))?.taste,
+		).toBe(1);
+		expect(
+			(await kv.hgetall<Record<string, number>>("lima:tally:human"))?.reverse ??
+				0,
+		).toBe(0);
 
 		// Real owner edits with valid editToken + fresh formToken
 		const ownerEdit = await handleLimaPost(
@@ -294,8 +299,16 @@ describe("handleLimaPost security & tally invariants", () => {
 
 		const tally = await getLimaTally(kv);
 		expect(tally.total).toBe(1);
+		expect(tally.publicUnlocked).toBe(false);
+		expect(tally.remainingForPublicBoard).toBe(LIMA_PUBLIC_THRESHOLD - 1);
 		expect(tally.human.taste).toBe(0);
-		expect(tally.human.harness).toBe(1);
+		expect(tally.human.harness).toBe(0); // concealed until public threshold
+		expect(
+			(await kv.hgetall<Record<string, number>>("lima:tally:human"))?.taste,
+		).toBe(0);
+		expect(
+			(await kv.hgetall<Record<string, number>>("lima:tally:human"))?.harness,
+		).toBe(1);
 		expect(tally.agentTotal).toBe(1);
 		expect(tally.overrideTotal).toBe(1);
 	});
@@ -374,26 +387,30 @@ describe("handleLimaPost security & tally invariants", () => {
 
 		const tally = await getLimaTally(kv);
 		expect(tally.total).toBe(1);
-		expect(tally.human.taste).toBe(1);
+		expect(tally.publicUnlocked).toBe(false);
+		expect(
+			(await kv.hgetall<Record<string, number>>("lima:tally:human"))?.taste,
+		).toBe(1);
 		const stored = await kv.get<StoredLimaVote>(
 			`lima:vote:${String(res1.body.editToken).split(".")[0]}`,
 		);
 		expect(stored?.email).toBe("race@lima.pe");
 	});
 
-	it("unlocks the Humanos vs Agentes board at 10 agent votes and caches tally reads", async () => {
+	it("unlocks the public board at 15 votes, agent board at 10 votes, and caches tally reads", async () => {
 		const kv = createMemoryKv();
 		const issued = 1_700_000_000_000;
 
-		for (let i = 0; i < LIMA_AGENT_THRESHOLD; i++) {
-			const override = i < 3;
+		for (let i = 0; i < LIMA_PUBLIC_THRESHOLD; i++) {
+			const isAgent = i < LIMA_AGENT_THRESHOLD;
+			const override = isAgent && i < 3;
 			const res = await handleLimaPost(
 				makeReq(
 					validPayload(
 						{
-							email: `agent${i}@lima.pe`,
-							src: "agent",
-							pickAgent: "harness",
+							email: `voter${i}@lima.pe`,
+							src: isAgent ? "agent" : "manual",
+							pickAgent: isAgent ? "harness" : null,
 							pick: override ? "taste" : "harness",
 							alt: "studio",
 						},
@@ -421,6 +438,9 @@ describe("handleLimaPost security & tally invariants", () => {
 		const t1 = await getCachedLimaTally(kv, issued + 20_000);
 		const t2 = await getCachedLimaTally(kv, issued + 25_000);
 		expect(reads).toBe(3); // 3 hashes once, second call served from cache
+		expect(t1.publicUnlocked).toBe(true);
+		expect(t1.human.harness).toBe(12);
+		expect(t1.human.taste).toBe(3);
 		expect(t1.agentUnlocked).toBe(true);
 		expect(t2.overrideRate).toBe(30);
 	});
