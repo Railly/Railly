@@ -1,0 +1,63 @@
+---
+import PageHero from "@/components/editorial/PageHero.astro";
+import StatStrip from "@/components/editorial/StatStrip.astro";
+import PageLayout from "@/components/layout/PageLayout.astro";
+import LimaSurvey from "@/components/lima/LimaSurvey";
+import Layout from "@/layouts/Layout.astro";
+import { resolveLimaKv, resolveLimaSecret } from "@/lib/lima-kv";
+import { getCachedLimaTally, getLimaTally } from "@/lib/lima-store";
+import { signLimaFormToken } from "@/lib/lima-token";
+import { ogUrl } from "@/lib/og";
+
+export const prerender = false;
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set(
+	"Referrer-Policy",
+	"strict-origin-when-cross-origin",
+);
+
+const secret =
+	resolveLimaSecret() || (import.meta.env.DEV ? "lima-dev-secret" : "");
+const formToken = secret ? signLimaFormToken(secret) : "";
+const initialTally = await getCachedLimaTally(resolveLimaKv()).catch(() =>
+	getLimaTally(null),
+);
+
+const title = "Workshop presencial en Lima | Railly Hugo";
+const description =
+	"Ayúdame a definir el próximo workshop presencial de 12 cupos en Lima con hack0.dev. Vota el tema o pregúntale a tu agente cuál te conviene más.";
+const image = ogUrl(
+	"Workshop presencial en Lima",
+	"12 cupos, formato lab práctico con hack0.dev. Vota el tema o pregúntale a tu agente.",
+	"lima · hack0",
+);
+---
+
+<Layout title={title} description={description} image={image}>
+	<PageLayout>
+		<div lang="es">
+			<PageHero
+				eyebrow={["Lima, Perú", "Presencial · 12 cupos", "Con hack0.dev"]}
+				title="Workshop presencial en Lima"
+				ink={false}
+			>
+				<Fragment slot="lede">
+					Estoy armando un lab práctico para 12 personas en Lima junto a{" "}
+					<a href="https://hack0.dev" target="_blank" rel="noopener noreferrer" class="ed-link text-foreground">hack0.dev</a>{" "}
+					y Crafter Station. Antes de cerrar fecha y sala, vota qué tema te
+					serviría más o deja que tu agente diagnostique cuál te conviene.
+				</Fragment>
+				<StatStrip
+					stats={[
+						{ label: "Cupos en mesa", value: "12" },
+						{ label: "Formato objetivo", value: "3 h" },
+						{ label: "Rango estimado", value: "S/ 150-190" },
+					]}
+				/>
+			</PageHero>
+
+			<LimaSurvey client:load formToken={formToken} initialTally={initialTally} />
+		</div>
+	</PageLayout>
+</Layout>

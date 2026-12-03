@@ -1,46 +1,73 @@
 ---
 interface Props {
 	href: string;
+	eyebrow?: string;
 	text: string;
+	cta?: string;
+	dismissKey?: string;
 }
 
-const { href, text } = Astro.props;
+const {
+	href,
+	eyebrow,
+	text,
+	cta = "Votar o preguntar a tu agente",
+	dismissKey = "banner-dismissed-lima-2026",
+} = Astro.props;
+const external = href.startsWith("http");
 ---
 
 <div
 	id="announcement-banner"
-	class="sticky top-0 z-50 bg-foreground text-background text-sm font-medium py-2 px-4 text-center transition-all"
+	data-dismiss-key={dismissKey}
+	class="relative z-30 border-b border-[var(--ed-line)] bg-foreground text-background"
 >
-	<a
-		href={href}
-		target="_blank"
-		class="hover:underline"
-	>
-		{text} <span aria-hidden="true">&rarr;</span>
-	</a>
-	<button
-		id="banner-close"
-		class="absolute right-3 top-1/2 -translate-y-1/2 hover:opacity-60 transition-opacity cursor-pointer"
-		aria-label="Close announcement"
-	>
-		<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-			<path d="M1 1L13 13M1 13L13 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-		</svg>
-	</button>
+	<div class="mx-auto flex max-w-[42rem] items-center justify-between gap-3 px-6 py-2.5 pr-11 text-[13px] leading-snug">
+		<a
+			href={href}
+			target={external ? "_blank" : undefined}
+			rel={external ? "noopener noreferrer" : undefined}
+			class="group flex flex-wrap items-center gap-x-2.5 gap-y-1 text-background"
+		>
+			{eyebrow && (
+				<span class="rounded-[3px] border border-background/25 px-1.5 py-0.5 font-mono text-[11px] tracking-[0.02em] text-background/90">
+					{eyebrow}
+				</span>
+			)}
+			<span>{text}</span>
+			<span class="font-mono text-[12px] underline decoration-background/50 underline-offset-4 group-hover:decoration-background">
+				{cta} <span aria-hidden="true">&rarr;</span>
+			</span>
+		</a>
+		<button
+			id="banner-close"
+			type="button"
+			class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-background/70 transition-opacity hover:text-background"
+			aria-label="Cerrar anuncio"
+		>
+			<svg width="13" height="13" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+				<path d="M1 1L13 13M1 13L13 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+			</svg>
+		</button>
+	</div>
 </div>
 
 <script is:inline>
 (function() {
-	var KEY = "banner-dismissed-thelast30";
 	var banner = document.getElementById("announcement-banner");
 	var btn = document.getElementById("banner-close");
 	if (!banner || !btn) return;
-	if (localStorage.getItem(KEY)) {
-		banner.remove();
-		return;
-	}
+	var key = banner.getAttribute("data-dismiss-key") || "banner-dismissed-lima-2026";
+	try {
+		if (localStorage.getItem(key)) {
+			banner.remove();
+			return;
+		}
+	} catch {}
 	btn.addEventListener("click", function() {
-		localStorage.setItem(KEY, "1");
+		try {
+			localStorage.setItem(key, "1");
+		} catch {}
 		banner.remove();
 	});
 })();

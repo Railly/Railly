@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { buildLimaMarkdown } from "./lima-workshop";
 
 const canonical = (pathname: string) =>
 	new URL(pathname, siteConfig.url).toString();
@@ -82,6 +83,7 @@ Interactive features may process information you deliberately submit, such as an
 
 To ask about access, correction, or deletion of information associated with you, email [hi@railly.dev](mailto:hi@railly.dev). Do not send secrets or sensitive personal data through public forms.
 `,
+	"/lima": buildLimaMarkdown(),
 };
 
 const routeDescriptions: Record<string, string> = {

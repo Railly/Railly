@@ -30,6 +30,8 @@ const {
 
 const canonicalURL = new URL(Astro.url.pathname, siteConfig.url);
 const socialImageURL = new URL(image, siteConfig.url);
+const showLimaBanner =
+	Astro.url.pathname !== "/lima" && !Astro.url.pathname.startsWith("/lima/");
 ---
 
 <!doctype html>
@@ -67,6 +69,15 @@ const socialImageURL = new URL(image, siteConfig.url);
 		<script defer src="https://counterscale.raillyhugo.workers.dev/tracker.js" data-site-id="railly-dev"></script>
 	</head>
 	<body class="min-h-screen bg-background text-foreground antialiased">
+		{showLimaBanner && (
+			<AnnouncementBanner
+				href="/lima"
+				eyebrow="Lima · 12 cupos"
+				text="Workshop presencial con hack0.dev: elige el tema o pregúntale a tu agente."
+				cta="Votar"
+				dismissKey="banner-dismissed-lima-2026"
+			/>
+		)}
 		<slot />
 	</body>
 </html>
