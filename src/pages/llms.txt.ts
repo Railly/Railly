@@ -42,6 +42,7 @@ const body = `# Railly Hugo
 - [Privacy](https://www.railly.dev/privacy): privacy information.
 - [Sitemap](https://www.railly.dev/sitemap-index.xml): canonical page discovery.
 - [Agent instructions](https://www.railly.dev/agent-instructions.md): expanded operational guidance.
+- [Lima workshop brief](https://www.railly.dev/lima.md): static read-only brief for the in-person Lima workshop survey with hack0.dev.
 
 ## External source repositories
 

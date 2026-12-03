@@ -1,0 +1,55 @@
+---
+import PageHero from "@/components/editorial/PageHero.astro";
+import PageLayout from "@/components/layout/PageLayout.astro";
+import CopyAgentPromptButton from "@/components/lima/CopyAgentPromptButton";
+import Layout from "@/layouts/Layout.astro";
+import { getPickMeta, isLimaPickSlug } from "@/lib/lima-workshop";
+import { ogUrl } from "@/lib/og";
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+if (!isLimaPickSlug(slug)) {
+	return new Response("Not found", { status: 404 });
+}
+
+const meta = getPickMeta(slug);
+const image = ogUrl(meta.ogTitle, meta.ogDescription, "lima · veredicto");
+const title = `${meta.ogTitle} | railly.dev/lima`;
+const description = meta.ogDescription;
+---
+
+<Layout title={title} description={description} image={image}>
+	<PageLayout>
+		<div lang="es" class="ed flex flex-col gap-10">
+			<PageHero
+				eyebrow={["Workshop en Lima", "12 cupos · con hack0.dev", `slug: ${slug}`]}
+				title={meta.ogTitle}
+				lede={meta.tagline}
+				ink={false}
+			/>
+
+			<section class="ed-tile flex flex-col gap-4 bg-[var(--ed-wash)] p-6">
+				<span class="ed-label">Qué te llevarías ese día</span>
+				<p class="text-[15px] leading-relaxed text-foreground">
+					{meta.deliverable}
+				</p>
+				<div class="flex flex-col gap-3 border-t border-[var(--ed-line)] pt-4">
+					<p class="text-[14px] font-medium text-foreground">
+						¿Y a ti qué tema te tocaría?
+					</p>
+					<p class="text-[13.5px] leading-relaxed text-foreground-2">
+						Copia el prompt en Claude Code, Codex, Cursor o ChatGPT para que tu
+						agente evalúe tu perfil, o vota directo en 15 segundos.
+					</p>
+					<div class="flex flex-wrap gap-2.5 pt-1">
+						<CopyAgentPromptButton client:load />
+						<a href="/lima" class="ed-btn">
+							Votar directo en /lima
+						</a>
+					</div>
+				</div>
+			</section>
+		</div>
+	</PageLayout>
+</Layout>
