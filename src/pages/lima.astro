@@ -2,29 +2,22 @@
 import PageHero from "@/components/editorial/PageHero.astro";
 import StatStrip from "@/components/editorial/StatStrip.astro";
 import PageLayout from "@/components/layout/PageLayout.astro";
-import LimaSurvey from "@/components/lima/LimaSurvey";
 import Layout from "@/layouts/Layout.astro";
-import { resolveLimaKv, resolveLimaSecret } from "@/lib/lima-kv";
-import { getCachedLimaTally, getLimaTally } from "@/lib/lima-store";
-import { signLimaFormToken } from "@/lib/lima-token";
 import { LIMA_STATS } from "@/lib/lima-workshop";
 
 export const prerender = false;
 
-Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set(
+	"Cache-Control",
+	"public, s-maxage=300, stale-while-revalidate=3600",
+);
 Astro.response.headers.set(
 	"Referrer-Policy",
 	"strict-origin-when-cross-origin",
 );
 
-const secret =
-	resolveLimaSecret() || (import.meta.env.DEV ? "lima-dev-secret" : "");
-const formToken = secret ? signLimaFormToken(secret) : "";
-const initialTally = await getCachedLimaTally(resolveLimaKv()).catch(() =>
-	getLimaTally(null),
-);
-
 const LUMA_URL = "https://luma.com/hack0-l8vq";
+const AGENT_HACKING_URL = "https://agenthacking.dev";
 const title =
 	"Agent hacking 01: Harness & Second Brain (Lima) · hack0.dev × Railly Hugo";
 const description =
@@ -34,12 +27,12 @@ const image = "/images/lima/og-lima.png";
 
 <Layout title={title} description={description} image={image}>
 	<PageLayout>
-		<div lang="es" class="relative">
-			{/* Subtle warm studio tint behind the co-brand hero so dark mode feels alive */}
+		<div lang="es" class="relative pb-6">
+			{/* Subtle warm cobalt-vermilion studio tint behind the hero */}
 			<div
 				aria-hidden="true"
 				class="pointer-events-none absolute -inset-x-8 -top-12 h-72 rounded-full opacity-90 blur-3xl"
-				style="background: radial-gradient(ellipse 65% 60% at 22% 18%, rgba(255, 61, 0, 0.11), transparent 72%);"
+				style="background: radial-gradient(ellipse 65% 60% at 22% 18%, rgba(47, 107, 255, 0.14), transparent 72%);"
 			/>
 
 			{/* Co-brand presenter lockup */}
@@ -74,9 +67,9 @@ const image = "/images/lima/og-lima.png";
 					<span class="ed-label">presentan</span>
 				</div>
 
-				<span class="inline-flex items-center gap-1.5 rounded-[4px] border border-[#FF3D00]/35 bg-[#FF3D00]/10 px-2 py-0.5 font-mono text-[11px] text-foreground">
-					<span class="h-1.5 w-1.5 rounded-full bg-[#FF3D00]" aria-hidden="true" />
-					Presencial · Lima, Perú
+				<span class="inline-flex items-center gap-1.5 rounded-[4px] border border-[#2F6BFF]/40 bg-[#2F6BFF]/10 px-2 py-0.5 font-mono text-[11px] text-foreground">
+					<span class="h-1.5 w-1.5 rounded-full bg-[#2F6BFF]" aria-hidden="true" />
+					Inscripciones abiertas · Lima, Perú
 				</span>
 			</div>
 
@@ -103,7 +96,7 @@ const image = "/images/lima/og-lima.png";
 						Reservar silla en Luma <span aria-hidden="true">&rarr;</span>
 					</a>
 					<a
-						href="https://agenthacking.dev"
+						href={AGENT_HACKING_URL}
 						target="_blank"
 						rel="noopener noreferrer"
 						class="ed-btn"
@@ -152,13 +145,64 @@ const image = "/images/lima/og-lima.png";
 				</div>
 			</PageHero>
 
-			<div class="ed mt-8 border-t border-[var(--ed-line)] pt-7">
-				<p class="ed-label mb-2">¿No llegas el 19 o quieres votar para la Ed. 02?</p>
-				<p class="text-[13.5px] text-foreground-2">
-					El sondeo sigue abierto para priorizar la segunda edición y la lista de espera.
-				</p>
-			</div>
-			<LimaSurvey client:load formToken={formToken} initialTally={initialTally} />
+			{/* Compact closed-poll receipt */}
+			<section class="ed mt-8 flex flex-col gap-4 border-t border-[var(--ed-line)] pt-7">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<span class="ed-label">Resultado de la votación (cerrada)</span>
+					<span class="font-mono text-[11.5px] text-foreground-3">
+						10 votos reales · 100% con WhatsApp
+					</span>
+				</div>
+
+				<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+					<div class="ed-tile flex flex-col gap-2 bg-[var(--ed-wash)] p-4" style="border-color: rgba(47, 107, 255, 0.45);">
+						<div class="flex items-baseline justify-between gap-2">
+							<span class="text-[14px] font-medium text-foreground">
+								01 · Harness Engineering &amp; Second Brain
+							</span>
+							<span class="font-mono text-[12px] font-medium text-[#2F6BFF]">70%</span>
+						</div>
+						<div class="h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--ed-line)]">
+							<div class="h-full bg-[#2F6BFF]" style="width: 70%;" />
+						</div>
+						<span class="font-mono text-[11px] text-foreground-3">
+							Ganador oficial · Edición 01 en Lima
+						</span>
+					</div>
+
+					<div class="ed-tile flex flex-col gap-2 p-4">
+						<div class="flex items-baseline justify-between gap-2">
+							<span class="text-[14px] font-medium text-foreground-2">
+								02 · Taste Hacking Lab
+							</span>
+							<span class="font-mono text-[12px] text-foreground-3">30%</span>
+						</div>
+						<div class="h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--ed-line)]">
+							<div class="h-full bg-foreground-3" style="width: 30%;" />
+						</div>
+						<span class="font-mono text-[11px] text-foreground-3">
+							Próxima edición en{" "}
+							<a href="https://tastehacking.dev" target="_blank" rel="noopener noreferrer" class="ed-link text-foreground-2">
+								tastehacking.dev
+							</a>
+						</span>
+					</div>
+				</div>
+
+				<div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-[13px] text-foreground-2">
+					<span>
+						¿Quieres pagar en soles por Yape o Plin sin comisión? Regístrate o escríbenos desde el evento en Luma.
+					</span>
+					<a
+						href={LUMA_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="ed-link font-mono text-[12px] text-foreground"
+					>
+						luma.com/hack0-l8vq &rarr;
+					</a>
+				</div>
+			</section>
 		</div>
 	</PageLayout>
 </Layout>
