@@ -24,9 +24,11 @@ const initialTally = await getCachedLimaTally(resolveLimaKv()).catch(() =>
 	getLimaTally(null),
 );
 
-const title = "Workshop presencial en Lima · hack0.dev × Railly Hugo";
+const LUMA_URL = "https://luma.com/hack0-l8vq";
+const title =
+	"Agent hacking 01: Harness & Second Brain (Lima) · hack0.dev × Railly Hugo";
 const description =
-	"hack0.dev y Railly Hugo presentan el primer workshop presencial en Lima (12 sillas en mesa). 48 en waitlist prioritaria con descuento. Vota el tema o pregúntale a tu agente.";
+	"Ganó Harness & Second Brain (70%). Sábado 19 de diciembre, 9:30 AM a 1:30 PM en Miraflores, Lima. 12 sillas en mesa. Inscripciones abiertas en Luma.";
 const image = "/images/lima/og-lima.png";
 ---
 
@@ -79,25 +81,47 @@ const image = "/images/lima/og-lima.png";
 			</div>
 
 			<PageHero
-				title="Workshop presencial en Lima."
+				title="Agent hacking 01: Harness & Second Brain."
 				class="relative gap-4"
 				ink={false}
 			>
 				<Fragment slot="lede">
-					12 sillas alrededor de una mesa con tu laptop. La ed. 01 online juntó a{" "}
-					{LIMA_STATS.editionOneCount} personas y las{" "}
-					<span class="text-foreground">{LIMA_STATS.waitlistCount} de la waitlist</span> de{" "}
-					<a href="https://tastehacking.dev" target="_blank" rel="noopener noreferrer" class="ed-link text-foreground">tastehacking.dev</a>{" "}
-					van primero con descuento. Tú eliges qué construimos.
+					Ganó la votación con el 70% de los votos. Abrimos las{" "}
+					<span class="text-foreground">12 sillas en mesa</span> para el{" "}
+					<span class="text-foreground">sábado 19 de diciembre (9:30 AM a 1:30 PM)</span>{" "}
+					en Miraflores, Lima. Te muestro por dentro mi harness personal y Second Brain que uso a diario trabajando en Vercel para optimizar el tuyo en vivo.
 				</Fragment>
+
+				{/* Primary Luma registration bar */}
+				<div class="flex flex-wrap items-center gap-3 pt-1">
+					<a
+						href={LUMA_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center gap-2 rounded-full bg-[#2F6BFF] px-5 py-2.5 text-[14px] font-medium text-white shadow-[0_6px_20px_rgba(47,107,255,0.28)] transition-colors hover:bg-[#1f5af0]"
+					>
+						Reservar silla en Luma <span aria-hidden="true">&rarr;</span>
+					</a>
+					<a
+						href="https://agenthacking.dev"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="ed-btn"
+					>
+						agenthacking.dev <span aria-hidden="true">&nearr;</span>
+					</a>
+					<span class="font-mono text-[11.5px] text-foreground-3">
+						S/ 140 waitlist (6) &middot; S/ 175 general (6) &middot; Yape sin comisión
+					</span>
+				</div>
 
 				<StatStrip
 					cols={4}
 					stats={[
+						{ label: "Fecha", value: "19 dic" },
+						{ label: "Duración", value: "4 horas" },
 						{ label: "Sillas", value: String(LIMA_STATS.seats) },
-						{ label: "Waitlist", value: String(LIMA_STATS.waitlistCount) },
-						{ label: "Edición 01", value: String(LIMA_STATS.editionOneCount) },
-						{ label: "Objetivo", value: LIMA_STATS.priceRangeLabel },
+						{ label: "Waitlist", value: "S/ 140" },
 					]}
 				/>
 
@@ -128,6 +152,12 @@ const image = "/images/lima/og-lima.png";
 				</div>
 			</PageHero>
 
+			<div class="ed mt-8 border-t border-[var(--ed-line)] pt-7">
+				<p class="ed-label mb-2">¿No llegas el 19 o quieres votar para la Ed. 02?</p>
+				<p class="text-[13.5px] text-foreground-2">
+					El sondeo sigue abierto para priorizar la segunda edición y la lista de espera.
+				</p>
+			</div>
 			<LimaSurvey client:load formToken={formToken} initialTally={initialTally} />
 		</div>
 	</PageLayout>
