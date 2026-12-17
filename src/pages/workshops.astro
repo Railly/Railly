@@ -1,0 +1,119 @@
+---
+import List from "@/components/editorial/List.astro";
+import ListRow from "@/components/editorial/ListRow.astro";
+import Section from "@/components/editorial/Section.astro";
+import ServiceLayout from "@/layouts/ServiceLayout.astro";
+import { customProject, inquiry, services, teamTracks } from "@/lib/services";
+
+const service = services.workshops;
+const agenda = [
+	[
+		"00–15",
+		"Choose a task",
+		"Pick a real example the team can share. Write down what a good result looks like and one mistake that would make it unusable.",
+	],
+	[
+		"15–40",
+		"Give the agent context",
+		"Identify the source of truth, define what the agent can change and turn the example into a short task brief.",
+	],
+	[
+		"40–70",
+		"Run it twice",
+		"Watch the first run together. A teammate takes over for the second run with a different input and no coaching.",
+	],
+	[
+		"70–90",
+		"Agree on the checks",
+		"Compare the results. Decide what to test automatically, what needs human review and who owns the next run.",
+	],
+];
+const exercise = [
+	["Input", "A button design with default, loading and disabled states."],
+	[
+		"Task",
+		"Ask the agent to build it using your existing design tokens and components.",
+	],
+	[
+		"Check",
+		"Can you reach it by keyboard? Does it ignore a second click while loading? What happens to a longer label?",
+	],
+	[
+		"Repeat",
+		"Hand the brief to a teammate. Try a different button without editing the instructions first.",
+	],
+];
+---
+
+<ServiceLayout
+	service={service}
+	terms="Training & implementation"
+	action="custom"
+	cta="Discuss a custom project"
+	brief="Describe how your team handles the task today, the tools you use, what needs to change and your target date. A short description is enough. No private files or credentials."
+>
+	<nav aria-label="Ways to work together" class="ed mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+		{teamTracks.map((track) => <a class="ed-link py-1" href={`#${track.id}`}>{track.title} ↓</a>)}
+		<a class="ed-link py-1" href="#custom">Custom projects ↓</a>
+	</nav>
+	{teamTracks.map((track, i) => (
+		<Section id={`h-${track.id}`} anchor={track.id} number={i + 1} title={track.title} note={track.outcome} class="mt-16 scroll-mt-32">
+			<div class="divide-y divide-[var(--ed-line)] border-y border-[var(--ed-line)]">
+				{track.formats.map((format) => (
+					<article class="flex flex-col gap-2 py-5">
+						<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+							<h3 class="font-serif text-[22px] leading-tight">{format.name}</h3>
+							<span class="font-mono text-[14px] tabular-nums">{format.price}</span>
+						</div>
+						<p class="ed-label">{format.duration}</p>
+						<p class="text-[15px] leading-relaxed text-foreground-2">{format.detail}</p>
+						<a class="ed-link w-fit py-1 text-sm" data-service-action={format.action} href={inquiry(format.action)}>{format.cta} <span aria-hidden="true">↗</span></a>
+					</article>
+				))}
+			</div>
+		</Section>
+	))}
+	<Section id="h-custom" anchor="custom" number={4} title="Custom projects" note="Quoted by scope" class="scroll-mt-32">
+		<p class="text-[15px] leading-relaxed text-foreground-2">{customProject}</p>
+		<figure class="ed-art p-3 sm:p-5">
+			<div class="ed-tile bg-background p-5">
+				<figcaption class="ed-label">Example project · Product support</figcaption>
+				<p class="my-3 font-serif text-[22px] leading-snug">Turn support tickets into bug reports your engineers can reproduce.</p>
+				<p class="text-sm leading-relaxed text-foreground-2">Start with anonymized tickets. Build a draft that flags missing steps instead of inventing them. Train two teammates to review it, then compare time per report and how often engineers need to ask for more details.</p>
+			</div>
+		</figure>
+		<p lang="es" class="border-l-2 border-[var(--ed-line-2)] pl-4 text-[15px] leading-relaxed text-foreground-2">Trabajo en español con empresas de Perú y Latinoamérica. Podemos empezar con un taller de agentes de IA para tu equipo de desarrollo, producto o diseño, o implementar juntos un proyecto a medida.</p>
+		<a class="ed-btn w-fit" data-service-action="custom" href={inquiry("custom")}>Tell me about your project <span aria-hidden="true">↗</span></a>
+	</Section>
+	<Section id="h-agenda" number={5} title="Inside the workshop" note="90 minutes" class="mt-16">
+		<ol class="border-b border-[var(--ed-line)]">
+			{agenda.map(([time, title, body]) => (
+				<li class="grid grid-cols-[3.5rem_1fr] gap-3 border-t border-[var(--ed-line)] py-4 sm:grid-cols-[5rem_1fr]">
+					<span class="ed-num pt-1">{time}</span>
+					<div><h3 class="font-medium">{title}</h3><p class="mt-1 text-[15px] leading-relaxed text-foreground-2">{body}</p></div>
+				</li>
+			))}
+		</ol>
+		<p class="text-[15px] leading-relaxed text-foreground-2">Your team keeps the brief, the worked example and the review checklist. A private session starts at $750. Group size and preparation determine the final quote.</p>
+	</Section>
+	<Section id="h-exercise" number={6} title="Try this with your team">
+		<figure class="ed-art p-3 sm:p-5">
+			<div class="ed-tile bg-background p-5">
+				<figcaption class="ed-label">Exercise 01 · Design to code</figcaption>
+				<p class="my-4 font-serif text-[23px] leading-tight">Can someone else run your instructions?</p>
+				<dl class="grid gap-3">{exercise.map(([label, text]) => (
+					<div class="border-t border-[var(--ed-line)] pt-3 text-sm leading-relaxed">
+						<dt class="inline font-medium">{label}.</dt>{" "}<dd class="inline text-foreground-2">{text}</dd>
+					</div>
+				))}</dl>
+			</div>
+		</figure>
+	</Section>
+	<Section id="h-materials" number={7} title="Public workshops and notes">
+		<List>
+			<ListRow href={service.proof.href} title="Agent Hacking" description="Context, repeatable tasks and verification." />
+			<ListRow href="https://tastehacking.dev" title="Taste Hacking" description="Design engineering in Spanish." />
+			<ListRow href="/blog/agentic-second-brain-four-months-later" title="My agentic second brain" description="What I kept after four months." />
+		</List>
+	</Section>
+</ServiceLayout>

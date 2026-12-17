@@ -85,6 +85,9 @@
 
 		// Split text nodes into word spans, keeping links and other markup intact.
 		const split = (root) => {
+			if (root.matches("h1, h2, h3") && !root.hasAttribute("aria-label")) {
+				root.setAttribute("aria-label", root.textContent.trim());
+			}
 			const words = [];
 			const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
 			const nodes = [];
@@ -195,7 +198,7 @@
 						reveal(e.target, e.target._inkWords, 55);
 					}
 				},
-				{ rootMargin: "0px 0px -15% 0px" },
+				{ rootMargin: "0px 0px 10% 0px" },
 			);
 			for (const el of document.querySelectorAll("[data-ink-view]")) {
 				if (el.dataset.inkReady) continue;

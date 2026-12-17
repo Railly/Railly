@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { serviceForPath } from "./services";
 
 export interface SchemaProps {
 	title: string;
@@ -69,6 +70,35 @@ export function buildSchemaGraph(props: SchemaProps): object {
 			},
 		},
 	];
+	const service = serviceForPath(props.canonicalURL.pathname);
+	if (service) {
+		const url = `${siteConfig.url}${service.path}`;
+		graph.push(
+			{
+				"@type": "WebPage",
+				"@id": `${url}#page`,
+				url,
+				name: service.title,
+				description: service.description,
+				isPartOf: { "@id": `${siteConfig.url}/#website` },
+				mainEntity: { "@id": `${url}#service` },
+				inLanguage: "en",
+			},
+			{
+				"@type": "Service",
+				"@id": `${url}#service`,
+				name: service.heading,
+				url,
+				description: service.description,
+				provider: { "@id": `${siteConfig.url}/#person` },
+				availableChannel: {
+					"@type": "ServiceChannel",
+					serviceUrl: url,
+					availableLanguage: ["English", "Spanish"],
+				},
+			},
+		);
+	}
 	if (props.article && props.publishedTime) {
 		const blogPosting: Record<string, unknown> = {
 			"@type": "BlogPosting",
@@ -104,11 +134,7 @@ export function buildSchemaGraph(props: SchemaProps): object {
 			position: 3,
 			name: props.title,
 		});
-	} else if (
-		props.title !== siteConfig.name &&
-		props.title !==
-			"Railly Hugo - Software Engineer at Vercel Labs | Crafter Station Founder"
-	) {
+	} else if (props.canonicalURL.pathname !== "/") {
 		breadcrumbItems.push({
 			"@type": "ListItem",
 			position: 2,

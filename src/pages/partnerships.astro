@@ -1,0 +1,37 @@
+---
+import List from "@/components/editorial/List.astro";
+import ListRow from "@/components/editorial/ListRow.astro";
+import Section from "@/components/editorial/Section.astro";
+import ServiceLayout from "@/layouts/ServiceLayout.astro";
+import { services } from "@/lib/services";
+
+const service = services.partnerships;
+---
+
+<ServiceLayout service={service} terms="Scoped per project" action="partnership" cta="Pitch a collaboration" brief="Send the product link, who you want to help, what they should build, your deadline and a budget range. Let me know where the finished work will live.">
+	<Section id="h-brief-example" number={1} title="What a good brief looks like" class="mt-16">
+		<figure class="ed-art p-3 sm:p-5">
+			<div class="ed-tile bg-background px-5 py-6 sm:px-7">
+				<figcaption class="ed-label">Example brief · Developer education</figcaption>
+				<p class="mt-4 font-serif text-[22px] leading-snug sm:text-[25px]">“Can you show a developer how to turn a folder of voice notes into a searchable index with our SDK?”</p>
+				<p class="mt-5 border-t border-[var(--ed-line)] pt-4 text-[14px] leading-relaxed text-foreground-2">I’d start with three sample files, a script and a search that returns a known result. The walkthrough would show the output, how to run it and where to change it for another folder.</p>
+			</div>
+		</figure>
+	</Section>
+	<Section id="h-formats" number={2} title="What we can make">
+		<List>
+			<ListRow title="Reference integration" description="A small open source project with setup steps, sample data and a check that tells readers it worked." />
+			<ListRow title="Technical walkthrough" description="An article or recorded demo that follows a real task, including tradeoffs and limitations." />
+			<ListRow title="Live build" description="A hands-on demo for a developer audience, with source code they can take home." />
+		</List>
+		<p class="text-[15px] leading-relaxed text-foreground-2">{service.terms} For hackathons, event sponsorship or a community program in LATAM, talk to <a class="ed-link" href="https://crafter.run/en/services">Crafter Station</a> directly.</p>
+	</Section>
+	<Section id="h-examples" number={3} title="How I build and teach">
+		<p class="text-[15px] leading-relaxed text-foreground-2">These are examples of my own work, not a list of paying clients.</p>
+		<List>
+			<ListRow href="/work/petdex" title="Petdex" description="From a one-day build to an integration in Hermes Agent." />
+			<ListRow href="/blog/figma-claude-code-bidirectional" title="Figma and Claude Code" description="A walkthrough of a two-way design workflow." />
+			<ListRow href={service.proof.href} title="DevDay Exchange" description="Lessons from bringing developers together in Lima." />
+		</List>
+	</Section>
+</ServiceLayout>

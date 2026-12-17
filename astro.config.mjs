@@ -24,7 +24,18 @@ export default defineConfig({
 	},
 
 	integrations: [
-		sitemap(),
+		sitemap({
+			filter: (url) =>
+				!["/mentoring/report", "/meet"].includes(
+					new URL(url).pathname.replace(/\/$/, ""),
+				),
+			serialize: (item) => {
+				const url = new URL(item.url);
+				if (url.pathname !== "/")
+					url.pathname = url.pathname.replace(/\/$/, "");
+				return { ...item, url: url.href };
+			},
+		}),
 		mdx({
 			remarkPlugins: [remarkMath],
 			rehypePlugins: [rehypeKatex],

@@ -1,0 +1,71 @@
+---
+import MenuRow from "@/components/editorial/MenuRow.astro";
+import Section from "@/components/editorial/Section.astro";
+import Timeline from "@/components/editorial/Timeline.astro";
+import ServiceLayout from "@/layouts/ServiceLayout.astro";
+import { inquiry, services } from "@/lib/services";
+
+const service = services.advisory;
+const steps = [
+	{
+		when: "30 min · before",
+		title: "First run, no demo",
+		description:
+			"I start with a clean project and try your quickstart as a developer or with a coding agent. I log the steps and where I leave the docs to look for an answer.",
+	},
+	{
+		when: "60 min · live",
+		title: "Replay the hard part",
+		description:
+			"We compare my path with the one you had in mind. We pick one change and work on it together, from rewriting an example to sketching a better CLI response.",
+	},
+	{
+		when: "30 min · after",
+		title: "Try the change",
+		description:
+			"I check the proposed fix against the same task. Within two business days of our call I send a one-page report with the evidence, priorities and a way to verify each change.",
+	},
+];
+---
+
+<ServiceLayout service={service} terms="$450 · 2 hours" action="review" cta="Request a review" brief="Send a public link to your API, SDK or CLI, one task and the expected result. Please leave out credentials and internal documents.">
+	<Section id="h-sample" number={1} title="A finding from this site" note="Self-review" class="mt-16">
+		<p class="text-[15px] leading-relaxed text-foreground-2">Can a coding agent tell a developer in Peru what a one-hour mentoring session costs? The website showed the price, but the Markdown response used to say just this:</p>
+		<figure class="ed-art p-3 sm:p-5">
+			<div class="ed-tile bg-background px-4 py-5 sm:px-6">
+				<figcaption class="ed-label flex flex-wrap justify-between gap-2 border-b border-[var(--ed-line-2)] pb-3">
+					<span>GET /mentoring</span> <span>Accept: text/markdown</span>
+				</figcaption>
+				<dl class="sample">
+					<dt>Before</dt><dd>“Railly Hugo's software engineering mentoring information.”</dd>
+					<dt>Change</dt><dd>Serve the options, price and regional terms in Markdown, too.</dd>
+					<dt>Check</dt><dd>A reader can answer <strong>$59 for 60 minutes</strong> without opening a second page.</dd>
+				</dl>
+			</div>
+		</figure>
+		<details class="text-sm">
+			<summary class="ed-link w-fit cursor-pointer">Run the check yourself</summary>
+			<pre class="mt-3 whitespace-pre-wrap break-all bg-[var(--ed-wash)] p-4 text-xs leading-relaxed"><code>curl -sS -H 'Accept: text/markdown' https://www.railly.dev/mentoring</code></pre>
+		</details>
+	</Section>
+	<Section id="h-review" number={2} title="One task, start to finish">
+		<Timeline steps={steps} label="How the two-hour review works" />
+		<p class="text-[15px] leading-relaxed text-foreground-2">This is private feedback. I don’t publish a review or implement the changes for you. For a look at how I make product decisions, read <a class="ed-link" href={service.proof.href}>how I built Petdex</a>.</p>
+	</Section>
+	<Section id="h-decision" number={3} title="Already know where users get stuck?">
+		<MenuRow name="Decision call" value="$200" meta="60 min · one business decision">
+			<p class="text-[15px] leading-relaxed text-foreground-2">If your team is choosing between two fixes, bring the options and the constraints. We’ll make a recommendation on the call. No product testing or written report.</p>
+			<a href={inquiry("decision")} data-service-action="decision" class="ed-link w-fit text-sm">Ask about a decision call ↗</a>
+		</MenuRow>
+	</Section>
+</ServiceLayout>
+
+<style>
+	.sample { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; padding-top: 1.25rem; }
+	dt { font: 12px/1.75 var(--font-mono); color: var(--color-foreground-2); }
+	dd { font-size: 15px; line-height: 1.5; }
+	@media (max-width: 420px) {
+		.sample { grid-template-columns: 1fr; gap: .3rem; }
+		dd + dt { margin-top: .75rem; }
+	}
+</style>

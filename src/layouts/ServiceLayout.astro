@@ -1,0 +1,58 @@
+---
+import ContactCopy from "@/components/editorial/ContactCopy.astro";
+import List from "@/components/editorial/List.astro";
+import ListRow from "@/components/editorial/ListRow.astro";
+import PageHero from "@/components/editorial/PageHero.astro";
+import Section from "@/components/editorial/Section.astro";
+import PageLayout from "@/components/layout/PageLayout.astro";
+import { ogUrl } from "@/config/site";
+import {
+	type Inquiry,
+	inquiry,
+	type Service,
+	serviceList,
+} from "@/lib/services";
+import Layout from "./Layout.astro";
+
+interface Props {
+	service: Service;
+	terms: string;
+	action: Inquiry;
+	cta: string;
+	brief: string;
+}
+
+const { service, terms, action, cta, brief } = Astro.props;
+const image = ogUrl({
+	title: service.heading,
+	description: service.summary,
+	tag: service.label,
+});
+---
+
+<Layout title={service.title} description={service.description} image={image}>
+	<PageLayout class="flex flex-col">
+		<PageHero eyebrow={[service.label, "EN / ES", terms]} title={service.heading} lede={service.intro}>
+			<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+				<a class="ed-btn ed-btn-ink" href={inquiry(action)} data-service-action={action}>
+					{cta} <span aria-hidden="true">↗</span>
+				</a>
+				<ContactCopy />
+			</div>
+		</PageHero>
+		<slot />
+		<Section id="h-brief" title="What to send me" class="mt-16">
+			<p class="text-[15px] leading-relaxed text-foreground-2">{brief} I’ll confirm the scope, price and availability by email before we book.</p>
+			<div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+				<a class="ed-btn" href={inquiry(action)} data-service-action={action}>{cta} <span aria-hidden="true">↗</span></a>
+				<span class="ed-label">English or Spanish · USD</span>
+			</div>
+			<p class="text-[13px] leading-relaxed text-foreground-2">I take on independent projects in a personal capacity. I check for conflicts before accepting work and don’t represent my employer.</p>
+		</Section>
+		<Section id="h-other" title="Other ways to work together" class="mt-16">
+			<List>
+				{serviceList.filter((s) => s.path !== service.path).map((s) => <ListRow title={s.label} description={s.summary} href={s.path} />)}
+			</List>
+		</Section>
+	</PageLayout>
+</Layout>

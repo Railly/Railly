@@ -1,0 +1,42 @@
+---
+import { siteConfig } from "@/config/site";
+---
+
+<div class="ed flex flex-wrap items-center gap-x-2 text-[13px] text-foreground-2" data-contact-copy>
+	<span class="select-all font-mono">{siteConfig.email}</span>
+	<button type="button" class="ed-link cursor-pointer py-2" hidden>Copy email</button>
+	<span class="sr-only" role="status"></span>
+</div>
+
+<script>
+	import { recordContact } from "@/lib/service-events";
+
+	for (const block of document.querySelectorAll<HTMLElement>("[data-contact-copy]")) {
+		const button = block.querySelector("button");
+		const status = block.querySelector<HTMLElement>("[role=status]");
+		const address = block.querySelector("span")?.textContent;
+		if (!button || !status || !address || !navigator.clipboard?.writeText) continue;
+		button.hidden = false;
+		let reset: ReturnType<typeof setTimeout>;
+		button.addEventListener("click", async () => {
+			clearTimeout(reset);
+			try {
+				await navigator.clipboard.writeText(address);
+			} catch {
+				status.textContent = "Select the address and copy it manually.";
+				button.textContent = "Select email to copy";
+				return;
+			}
+			status.textContent = "Email address copied.";
+			button.textContent = "Copied";
+			reset = setTimeout(() => { button.textContent = "Copy email"; status.textContent = ""; }, 2400);
+			recordContact("copy");
+		});
+	}
+
+	document.addEventListener("click", (event) => {
+		if (!(event.target instanceof Element) || event.defaultPrevented) return;
+		const link = event.target.closest<HTMLAnchorElement>("a[data-service-action]");
+		if (link?.protocol === "mailto:" && link.dataset.serviceAction) recordContact(link.dataset.serviceAction);
+	});
+</script>

@@ -1,13 +1,4 @@
 import {
-	Dialog,
-	DialogBackdrop,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogTitle,
-	DialogTrigger,
-} from "@ui-sdk/react/dialog";
-import {
 	SegmentedControl,
 	SegmentedControlIndicator,
 	SegmentedControlItem,
@@ -25,18 +16,11 @@ export type Tier = {
 	includes: string[];
 	cta: string;
 	href: string;
+	action: string;
 	featured: boolean;
 };
 
 type Region = "global" | "regional";
-
-const steps = [
-	"You pay through a Stripe checkout page.",
-	"You get the prep form. I read it before we talk.",
-	"We meet, 1:1, in Spanish or English.",
-	"The report and full transcript land in your inbox.",
-	"On day 30 I check in on your next steps.",
-];
 
 function priceFor(tier: Tier, region: Region) {
 	return region === "regional" && tier.regionalPrice
@@ -61,75 +45,6 @@ function Price({ tier, region }: { tier: Tier; region: Region }) {
 				{priceFor(tier, region)}
 			</span>
 		</span>
-	);
-}
-
-function Checkout({ tier, region }: { tier: Tier; region: Region }) {
-	return (
-		<Dialog>
-			<DialogTrigger
-				className={`ed-btn ${tier.featured ? "ed-btn-ink" : ""}`}
-				aria-label={`${tier.cta}: ${tier.name}`}
-			>
-				{tier.cta}
-				<span aria-hidden="true">&rarr;</span>
-			</DialogTrigger>
-			<DialogBackdrop className="fixed inset-0 z-50 bg-[#1b1915]/35 backdrop-blur-[2px] transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/60" />
-			<DialogContent className="ed fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-32px)] w-[min(30rem,calc(100vw-32px))] flex-col gap-5 overflow-y-auto rounded-[4px] border border-[var(--ed-line-2)] bg-background p-5 text-foreground shadow-[5px_5px_0_var(--ed-shadow-2)] transition-[opacity,translate,scale] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-ending-style:translate-y-3 data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:translate-y-3 data-starting-style:scale-[0.98] data-starting-style:opacity-0 sm:p-6">
-				<div className="flex flex-col gap-1.5">
-					<span className="ed-label">Checkout preview</span>
-					<DialogTitle className="font-serif text-[26px] leading-tight font-normal">
-						{tier.name}
-					</DialogTitle>
-					<div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-						<span className="font-mono text-[22px] font-medium tracking-[-0.02em] tabular-nums">
-							{priceFor(tier, region)}
-						</span>
-						<span className="ed-label">
-							{tier.cadence}
-							{region === "regional" && tier.regionalPrice
-								? " · LATAM & Africa"
-								: ""}
-						</span>
-					</div>
-					<DialogDescription className="text-[14px] leading-relaxed text-foreground-2">
-						{tier.description}
-					</DialogDescription>
-				</div>
-
-				<div className="flex flex-col gap-2.5">
-					<span className="ed-label">What happens next</span>
-					<ol className="flex flex-col">
-						{steps.map((step, i) => (
-							<li
-								key={step}
-								className="grid grid-cols-[1.75rem_1fr] items-baseline border-t border-[var(--ed-line)] py-2 text-[14px] leading-snug text-foreground-2"
-							>
-								<span className="font-mono text-[11px] text-foreground-3">
-									{String(i + 1).padStart(2, "0")}
-								</span>
-								{step}
-							</li>
-						))}
-					</ol>
-				</div>
-
-				<p className="ed-art px-3.5 py-3 text-[13px] leading-relaxed text-foreground-2">
-					<span className="font-medium text-foreground">
-						Stripe checkout is coming.
-					</span>{" "}
-					This is a preview, nothing is charged. Until it ships, write to me to
-					book.
-				</p>
-
-				<div className="flex flex-wrap items-center gap-3">
-					<a href="/contact" className="ed-btn ed-btn-ink">
-						Write to me to book
-					</a>
-					<DialogClose className="ed-btn">Close</DialogClose>
-				</div>
-			</DialogContent>
-		</Dialog>
 	);
 }
 
@@ -176,8 +91,8 @@ export function Pricing({ tiers }: { tiers: Tier[] }) {
 						collisionPadding={16}
 						className="z-50 max-w-[16rem] origin-(--transform-origin) rounded-[4px] bg-foreground px-3 py-2 text-[12.5px] leading-snug text-background shadow-[3px_3px_0_var(--ed-shadow-2)] transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
 					>
-						Lower prices for developers in Latin America and Africa. Regional
-						pricing applies automatically at checkout.
+						Lower prices for developers in Latin America and Africa. Pick the
+						regional tab to see them, then write to me from that region.
 					</TooltipContent>
 				</Tooltip>
 				<span className="ed-label">
@@ -227,17 +142,14 @@ export function Pricing({ tiers }: { tiers: Tier[] }) {
 							))}
 						</ul>
 						<div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-							{tier.href.startsWith("#") ? (
-								<Checkout tier={tier} region={region} />
-							) : (
-								<a
-									href={tier.href}
-									className={`ed-btn ${tier.featured ? "ed-btn-ink" : ""}`}
-								>
-									{tier.cta}
-									<span aria-hidden="true">&rarr;</span>
-								</a>
-							)}
+							<a
+								href={tier.href}
+								data-service-action={tier.action}
+								className={`ed-btn ${tier.featured ? "ed-btn-ink" : ""}`}
+							>
+								{tier.cta}
+								<span aria-hidden="true">&rarr;</span>
+							</a>
 							{tier.ppp && region === "global" ? (
 								<span className="ed-label">{tier.ppp}</span>
 							) : null}
@@ -246,8 +158,7 @@ export function Pricing({ tiers }: { tiers: Tier[] }) {
 				))}
 			</ol>
 			<p className="ed-label">
-				Payments through Stripe. Regional pricing applies automatically at
-				checkout.
+				Prices in USD. You book by email, so I can send the prep form first.
 			</p>
 		</div>
 	);

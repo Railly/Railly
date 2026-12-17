@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { appendNegotiationHeaders } from "@/lib/content-negotiation";
+import { serviceLinks } from "@/lib/services";
 
 const body = `# Railly Hugo
 
@@ -27,6 +28,12 @@ const body = `# Railly Hugo
 - Send \`Accept: text/html\` for the rendered visual portfolio.
 - Start at the developer-resource index before assuming that railly.dev exposes an API, authentication flow, webhook, OpenAPI document, or MCP server.
 - Follow a project's GitHub or product documentation for project-specific installation and interfaces.
+
+## Work with Railly
+
+${serviceLinks}
+
+Available in English and Spanish. These are independent services, not employer or community endorsements. Send inquiries to hi@railly.dev. Use the individual pages for terms and examples.
 
 ## Primary resources
 

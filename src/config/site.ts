@@ -10,7 +10,7 @@ interface OgUrlOptions {
 export const siteConfig: SiteConfig = {
 	name: "Railly Hugo",
 	description:
-		"Railly Hugo is a Peruvian open source developer at Vercel Labs building at the frontier of agents and interfaces. Creator of Petdex and founder of Crafter Station.",
+		"Railly Hugo builds open source developer tools at Vercel Labs, founded Crafter Station and teaches teams how to work with AI agents in English and Spanish.",
 	url: "https://www.railly.dev",
 	ogImage:
 		"https://www.railly.dev/api/og?title=Railly+Hugo&description=I+build+at+the+frontier+of+what+agents+and+interfaces+can+do.",

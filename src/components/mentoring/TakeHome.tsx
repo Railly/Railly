@@ -40,9 +40,9 @@ function ReportArt({ preview }: { preview: ReportPreview }) {
 				<dl className="flex flex-wrap gap-x-5 gap-y-1 rounded-[3px] bg-foreground/5 p-3">
 					{[
 						["Mentee", preview.mentee],
-						["Fecha", preview.date],
-						["Duración", "30 minutos"],
-						["Cobertura", "Completa"],
+						["Date", preview.date],
+						["Length", "60 min"],
+						["Coverage", "Full"],
 					].map(([k, v]) => (
 						<div key={k} className="flex items-baseline gap-1.5">
 							<dt className="font-serif text-[9px] tracking-wider text-foreground-3 uppercase">
@@ -70,7 +70,7 @@ function ReportArt({ preview }: { preview: ReportPreview }) {
 				</div>
 			</div>
 			<div className="flex items-center justify-between border-t border-[var(--ed-line)] px-5 py-2 text-[9px] text-foreground-3">
-				<span>railly.dev · @raillyhugo · railly@crafterstation.com</span>
+				<span>railly.dev · @raillyhugo · hi@railly.dev</span>
 				<span>1 / 2</span>
 			</div>
 		</div>

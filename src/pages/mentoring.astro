@@ -1,17 +1,19 @@
 ---
 import Button from "@/components/editorial/Button.astro";
+import ContactCopy from "@/components/editorial/ContactCopy.astro";
 import List from "@/components/editorial/List.astro";
 import ListRow from "@/components/editorial/ListRow.astro";
 import PageHero from "@/components/editorial/PageHero.astro";
 import PullQuote from "@/components/editorial/PullQuote.astro";
 import Section from "@/components/editorial/Section.astro";
-import StatStrip from "@/components/editorial/StatStrip.astro";
 import Timeline from "@/components/editorial/Timeline.astro";
 import PageLayout from "@/components/layout/PageLayout.astro";
 import { Faq } from "@/components/mentoring/Faq";
 import { Pricing } from "@/components/mentoring/Pricing";
 import { TakeHome } from "@/components/mentoring/TakeHome";
+import { ogUrl } from "@/config/site";
 import Layout from "@/layouts/Layout.astro";
+import { inquiry, services } from "@/lib/services";
 import BrandIcon from "../components/brand/BrandIcon.astro";
 import "@/components/mentoring/mentoring.css";
 
@@ -49,10 +51,12 @@ const tiers = [
 		regionalPrice: null,
 		ppp: null,
 		cadence: "20 min · limited slots",
-		description: "For students, career changers and Crafter Station members.",
+		description:
+			"For students, career changers and Crafter Station members. Write first, I reply with a time.",
 		includes: ["Short written summary", "One clear next step"],
-		cta: "Join the waitlist",
-		href: "/meet",
+		cta: "Request a slot",
+		href: inquiry("office-hours"),
+		action: "office-hours",
 		featured: false,
 	},
 	{
@@ -68,8 +72,9 @@ const tiers = [
 			"Your personal mentor skill",
 			"Day-30 follow-up",
 		],
-		cta: "Book & pay",
-		href: "#checkout-deep",
+		cta: "Email me to book",
+		href: inquiry("deep-session"),
+		action: "deep-session",
 		featured: true,
 	},
 	{
@@ -82,27 +87,13 @@ const tiers = [
 			"One stated outcome: a visible profile, or an agent workflow installed.",
 		includes: [
 			"Everything in Deep session",
+			"Report after each session",
 			"Async review between sessions",
 			"Outcome checklist we agree on day 1",
 		],
-		cta: "Book & pay",
-		href: "#checkout-sprint",
-		featured: false,
-	},
-	{
-		name: "Team session",
-		price: "$750",
-		regionalPrice: null,
-		ppp: null,
-		cadence: "90 min · your whole team",
-		description: "For teams told to start shipping with AI.",
-		includes: [
-			"Guardrails and source-of-truth files for your work",
-			"Recording + report for the team",
-			"Invoice included",
-		],
-		cta: "Talk to me",
-		href: "/contact",
+		cta: "Email me to book",
+		href: inquiry("sprint"),
+		action: "sprint",
 		featured: false,
 	},
 ];
@@ -275,21 +266,15 @@ const testimonials = [
 	},
 ];
 
-const mentoringStats = {
-	devsMentored: 25,
-	sessionsThisWeek: 1,
-	upcomingSessions: 0,
-};
-
 const reportPreview = {
 	mentee: "Your Name",
-	date: "March 2026",
+	date: "December 2026",
 	sections: [
-		"Contexto",
-		"Temas Principales",
-		"Recomendaciones",
-		"Próximos Pasos",
-		"Recursos",
+		"Context",
+		"Main topics",
+		"Recommendations",
+		"Next steps",
+		"Resources",
 	],
 };
 
@@ -299,9 +284,9 @@ const reportBlurb =
 const steps = [
 	{
 		when: "Day 0",
-		title: "Book",
+		title: "Write to me",
 		description:
-			"Pick a session and pay. Regional pricing applies at checkout.",
+			"Pick a session and email me. I reply with a time, the prep form and the payment details.",
 	},
 	{
 		when: "Before we talk",
@@ -330,7 +315,11 @@ const steps = [
 const faq = [
 	{
 		q: "Is there still a free option?",
-		a: "Yes. Office hours are free: 20 minutes, limited slots, for students, career changers and Crafter Station members. Join the waitlist on /meet.",
+		a: "Yes. Office hours are free: 20 minutes, limited slots, for students, career changers and Crafter Station members. Request a slot with the office hours button above.",
+	},
+	{
+		q: "How do I book and pay?",
+		a: "Email me from the session you want. I reply with availability, the prep form and the payment details. Nothing is charged on this page.",
 	},
 	{
 		q: "What is the mentor skill?",
@@ -348,31 +337,28 @@ const faq = [
 
 const pullQuote = testimonials.find((t) => t.name === "Valentin Rodriguez");
 
-const ogTitle = "Mentoring";
-const ogDescription =
-	"1:1 mentoring with Railly Hugo on working with agents, remote careers, design engineering, and building in public. Free office hours and paid deep sessions, in Spanish or English.";
-const ogImage = `/api/og?title=${encodeURIComponent(ogTitle)}&description=${encodeURIComponent(ogDescription)}&tag=mentoring`;
+const ogImage = ogUrl({
+	title: services.mentoring.heading,
+	description: services.mentoring.description,
+	tag: "mentoring",
+});
 ---
 
-<Layout title={`${ogTitle} — Railly Hugo`} description={ogDescription} image={ogImage}>
+<Layout
+	title={services.mentoring.title}
+	description={services.mentoring.description}
+	image={ogImage}
+>
 	<PageLayout class="flex flex-col">
-		<PageHero eyebrow="1:1 mentoring · Spanish or English · from $59" title="Mentoring">
-			<Fragment slot="lede">
-				Every week I talk with developers across Latin America. Most of them
-				ask me the <a href="/blog/what-4-developers-asked-me" class="ed-link text-foreground">same three things</a>. I went from Lima with no connections to
-				working remotely at <a href="https://vercel.com" target="_blank" class="ed-link text-foreground">Vercel Labs</a>, and I'm happy to share how.
-			</Fragment>
+		<PageHero
+			eyebrow="Spanish or English · $89 per hour · $59 in LATAM & Africa"
+			title={services.mentoring.heading}
+			lede={services.mentoring.intro}
+		>
 			<div class="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<Button href="#options" variant="primary">See options <span aria-hidden="true">&darr;</span></Button>
-				<span class="ed-label">From $59 · free office hours available</span>
+				<span class="ed-label">Free 20 min office hours available</span>
 			</div>
-			<StatStrip
-				stats={[
-					{ label: "Devs mentored 1:1", value: mentoringStats.devsMentored },
-					{ label: `${mentoringStats.sessionsThisWeek === 1 ? "Session" : "Sessions"} this week`, value: mentoringStats.sessionsThisWeek },
-					{ label: "Upcoming", value: mentoringStats.upcomingSessions },
-				]}
-			/>
 		</PageHero>
 
 		{
@@ -395,6 +381,12 @@ const ogImage = `/api/og?title=${encodeURIComponent(ogTitle)}&description=${enco
 
 		<Section id="h-options" anchor="options" number={2} title="Ways to work together" class="scroll-mt-24">
 			<Pricing client:visible tiers={tiers} />
+			<p class="text-[14.5px] leading-relaxed text-foreground-2">
+				Mentoring is one developer at a time. Bringing a team? See
+				<a href="/workshops" class="ed-link text-foreground">AI workshops and custom projects</a>. Building a developer tool? See
+				<a href="/advisory" class="ed-link text-foreground">advisory</a>.
+			</p>
+			<ContactCopy />
 		</Section>
 
 		<Section id="h-home" number={3} title="What you take home">

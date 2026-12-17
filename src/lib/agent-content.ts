@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { buildLimaMarkdown } from "./lima-workshop";
+import { serviceForPath, serviceLinks, serviceMarkdown } from "./services";
 
 const canonical = (pathname: string) =>
 	new URL(pathname, siteConfig.url).toString();
@@ -15,6 +16,10 @@ Railly Hugo is a Peruvian software engineer at Vercel Labs, founder of Crafter S
 - Find Railly's open-source projects, repositories, writing, talks, and public developer resources.
 - Retrieve structured project metadata or discover the canonical documentation for a project.
 - Contact Railly about developer tools, open source, AI research, speaking, mentoring, or collaboration.
+
+## Work with me
+
+${serviceLinks}
 
 ## Primary resources
 
@@ -68,6 +73,8 @@ The OpenAPI document covers only railly.dev's read-only public project catalog. 
 
 The canonical contact address for Railly Hugo and railly.dev is [hi@railly.dev](mailto:hi@railly.dev). Use it for collaboration, speaking, open-source work, developer tools, AI research, mentoring, press, or corrections to this website. Include a clear subject, the relevant project or page, and the action you are requesting.
 
+${serviceLinks}
+
 For public technical work, prefer the matching GitHub repository so the discussion remains searchable and useful to other contributors. For security reports, follow [security.txt](${canonical("/.well-known/security.txt")}) and avoid publishing exploit details before remediation. Railly does not provide emergency support, a public phone number, or guaranteed response times through this personal site.
 
 - [GitHub](${siteConfig.links.github})
@@ -77,7 +84,7 @@ For public technical work, prefer the matching GitHub repository so the discussi
 `,
 	"/privacy": `# Privacy at railly.dev
 
-railly.dev is Railly Hugo's personal portfolio and writing site. Most pages can be read without creating an account. The site uses privacy-conscious traffic analytics to understand aggregate visits and Vercel infrastructure to deliver pages. Standard server and edge logs may include request metadata such as IP address, user agent, requested URL, timestamp, and error information for security and reliability.
+railly.dev is Railly Hugo's personal portfolio and writing site. Most pages can be read without creating an account. Vercel Web Analytics measures visits, referral sources and service contact actions. Clicks and successful copies record the page and action, not email contents or whether you sent a message. Crafter RSI displays aggregate counts. Crafter Telemetry adds trace IDs and logs server errors. Standard server and edge logs may include request metadata such as IP address, user agent, requested URL, timestamp, and error information for security and reliability.
 
 Interactive features may process information you deliberately submit, such as an email address for the newsletter or a comment on a draft. That information is used only to provide the requested feature, operate the site, prevent abuse, and meet legal obligations. It is not sold. External links are governed by their destination's privacy policy.
 
@@ -91,7 +98,6 @@ const routeDescriptions: Record<string, string> = {
 		"Railly Hugo's work and perspective on coding agents, agent infrastructure, and AI developer tools.",
 	"/blog": "Technical articles and essays by Railly Hugo.",
 	"/meet": "Information for meeting Railly Hugo.",
-	"/mentoring": "Railly Hugo's software engineering mentoring information.",
 	"/newsletter": "Newsletter issues published by Railly Hugo.",
 	"/press":
 		"Verified biographies, media resources, and press contact for Railly Hugo.",
@@ -103,6 +109,8 @@ const routeDescriptions: Record<string, string> = {
 
 export function getAgentMarkdown(pathname: string): string | null {
 	const normalized = pathname !== "/" ? pathname.replace(/\/$/, "") : pathname;
+	const service = serviceForPath(normalized);
+	if (service) return serviceMarkdown(service);
 	if (pages[normalized]) return pages[normalized];
 	const description = routeDescriptions[normalized];
 	if (!description) return null;

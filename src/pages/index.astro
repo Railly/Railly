@@ -9,6 +9,7 @@ import { ogUrl, siteConfig } from "@/config/site";
 import { labExperiments } from "@/data/lab";
 import Layout from "@/layouts/Layout.astro";
 import { compact, homeData } from "@/lib/home-data";
+import { serviceList } from "@/lib/services";
 
 const { projects, posts, appearances, achievements, videos } = await homeData();
 const featured = ["petdex", "ojito"];
@@ -74,7 +75,7 @@ const markFor = (...texts: (string | undefined)[]) => {
 };
 ---
 
-<Layout title="Railly Hugo - Open Source Developer at Vercel Labs | Crafter Station Founder" description={siteConfig.description}
+<Layout title="Railly Hugo | Open Source Developer at Vercel Labs" description={siteConfig.description}
 	image={ogUrl({ title: "Railly Hugo", description: "I build at the frontier of what agents and interfaces can do." })}
 >
 	<AsciiField />
@@ -118,6 +119,17 @@ const markFor = (...texts: (string | undefined)[]) => {
 					<p>Your screen memory, readable by your agents. ⌘⌘ saves any window with its full content, ⌥⌥ finds it, and an MCP lets coding agents read what you read.</p>
 				</a>
 			</div>
+		</section>
+
+		<section aria-labelledby="h-services">
+			<h2 data-ink-view id="h-services">Work with me</h2>
+			{serviceList.map((service) => (
+				<a href={service.path} class="r tool">
+					<span class="n">{service.label}</span>
+					<span class="d">{service.summary}</span>
+					<span class="m" aria-hidden="true">→</span>
+				</a>
+			))}
 		</section>
 
 		<section aria-labelledby="h-notes">

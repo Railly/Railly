@@ -28,7 +28,8 @@ const {
 	wordCount,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, siteConfig.url);
+const canonicalURL = new URL(siteConfig.url);
+canonicalURL.pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 const socialImageURL = new URL(image, siteConfig.url);
 const showLimaBanner =
 	Astro.url.pathname !== "/lima" && !Astro.url.pathname.startsWith("/lima/");
