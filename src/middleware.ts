@@ -1,4 +1,5 @@
-import { defineMiddleware } from "astro:middleware";
+import { defineMiddleware, sequence } from "astro:middleware";
+import { createAstroTelemetryMiddleware } from "@crafter/telemetry/astro";
 import { getAgentMarkdown, getNotFoundMarkdown } from "@/lib/agent-content";
 import {
 	appendNegotiationHeaders,
@@ -16,7 +17,28 @@ const markdownHeaders = () => {
 	return headers;
 };
 
-export const onRequest = defineMiddleware(async ({ request, url }, next) => {
+const telemetry = createAstroTelemetryMiddleware({
+	app: "railly",
+	repo: "Railly/Railly",
+	release: process.env.VERCEL_GIT_COMMIT_SHA,
+	ingestUrl: process.env.CRAFTER_TELEMETRY_INGEST_TOKEN
+		? process.env.CRAFTER_TELEMETRY_INGEST_URL
+		: undefined,
+	ingestToken: process.env.CRAFTER_TELEMETRY_INGEST_TOKEN,
+	timeoutMs: 750,
+});
+
+const trace = defineMiddleware(({ request, url, locals }, next) => {
+	if (process.env.CRAFTER_TELEMETRY === "0") return next();
+	const path = new URL(url.origin);
+	path.pathname = url.pathname;
+	return telemetry(
+		{ request, url: path, locals: locals as Record<string, unknown> },
+		next,
+	);
+});
+
+const negotiate = defineMiddleware(async ({ request, url }, next) => {
 	if (url.pathname.startsWith("/api/")) {
 		const response = await next();
 		if (
@@ -103,3 +125,9 @@ export const onRequest = defineMiddleware(async ({ request, url }, next) => {
 
 	return response;
 });
+
+const serve = sequence(trace, negotiate);
+
+export const onRequest = defineMiddleware((context, next) =>
+	context.isPrerendered ? next() : serve(context, next),
+);
