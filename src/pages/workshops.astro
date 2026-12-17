@@ -49,7 +49,7 @@ const exercise = [
 	service={service}
 	terms="Training & implementation"
 	action="custom"
-	cta="Discuss a custom project"
+	cta="Book a 20-min intro call"
 	brief="Describe how your team handles the task today, the tools you use, what needs to change and your target date. A short description is enough. No private files or credentials."
 >
 	<nav aria-label="Ways to work together" class="ed mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm">
@@ -67,7 +67,7 @@ const exercise = [
 						</div>
 						<p class="ed-label">{format.duration}</p>
 						<p class="text-[15px] leading-relaxed text-foreground-2">{format.detail}</p>
-						<a class="ed-link w-fit py-1 text-sm" data-service-action={format.action} href={inquiry(format.action)}>{format.cta} <span aria-hidden="true">↗</span></a>
+						<a class="ed-link w-fit py-1 text-sm" data-service-action={format.action} href={inquiry(format.action)} target="_blank" rel="noopener noreferrer">{format.cta} <span aria-hidden="true">↗</span></a>
 					</article>
 				))}
 			</div>
@@ -83,7 +83,7 @@ const exercise = [
 			</div>
 		</figure>
 		<p lang="es" class="border-l-2 border-[var(--ed-line-2)] pl-4 text-[15px] leading-relaxed text-foreground-2">Trabajo en español con empresas de Perú y Latinoamérica. Podemos empezar con un taller de agentes de IA para tu equipo de desarrollo, producto o diseño, o implementar juntos un proyecto a medida.</p>
-		<a class="ed-btn w-fit" data-service-action="custom" href={inquiry("custom")}>Tell me about your project <span aria-hidden="true">↗</span></a>
+		<a class="ed-btn w-fit" data-service-action="custom" href={inquiry("custom")} target="_blank" rel="noopener noreferrer">Tell me about your project <span aria-hidden="true">↗</span></a>
 	</Section>
 	<Section id="h-agenda" number={5} title="Inside the workshop" note="90 minutes" class="mt-16">
 		<ol class="border-b border-[var(--ed-line)]">

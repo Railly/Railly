@@ -37,6 +37,6 @@ import { siteConfig } from "@/config/site";
 	document.addEventListener("click", (event) => {
 		if (!(event.target instanceof Element) || event.defaultPrevented) return;
 		const link = event.target.closest<HTMLAnchorElement>("a[data-service-action]");
-		if (link?.protocol === "mailto:" && link.dataset.serviceAction) recordContact(link.dataset.serviceAction);
+		if (link?.dataset.serviceAction) recordContact(link.dataset.serviceAction);
 	});
 </script>

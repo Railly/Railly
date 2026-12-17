@@ -2,7 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { getAgentMarkdown } from "./agent-content";
 import { buildSchemaGraph } from "./schema";
 import { contactEvent } from "./service-events";
-import { inquiry, serviceForPath, serviceList, services } from "./services";
+import {
+	BOOKING_URL,
+	inquiry,
+	serviceForPath,
+	serviceList,
+	services,
+} from "./services";
 
 const actions = {
 	mentoring: ["office-hours", "deep-session", "sprint"],
@@ -32,6 +38,7 @@ describe("independent services", () => {
 			expect(getAgentMarkdown(`${s.path}/`)).toBe(page);
 			expect(page).toContain(s.terms);
 			expect(page).toContain(s.proof.href);
+			expect(page).toContain(BOOKING_URL);
 			expect(page).toContain("mailto:hi@railly.dev");
 			for (const index of [
 				getAgentMarkdown("/"),
@@ -52,9 +59,12 @@ describe("independent services", () => {
 		}
 		expect(page).toContain("Implementation sprint");
 		expect(page).toContain("From $750");
-		const draft = new URL(inquiry("custom")).searchParams;
-		expect(draft.get("subject")).toContain("custom AI project");
-		expect(draft.get("body")).toContain("What would a good result look like");
+		const draft = new URL(inquiry("custom"));
+		expect(draft.origin + draft.pathname).toBe(BOOKING_URL);
+		expect(draft.searchParams.get("notes")).toContain("custom AI project");
+		expect(draft.searchParams.get("notes")).toContain(
+			"What would a good result look like",
+		);
 	});
 
 	test("services belong to the canonical person and not to their employer", () => {
@@ -79,16 +89,15 @@ describe("independent services", () => {
 		}
 	});
 
-	test("distinct email drafts map to bounded CTA events, never lead or sale events", () => {
-		const subjects = new Set();
+	test("distinct booking links map to bounded CTA events, never lead or sale events", () => {
+		const notes = new Set();
 		for (const key of Object.keys(actions) as (keyof typeof actions)[]) {
 			const { path } = services[key];
 			for (const action of actions[key]) {
 				const link = new URL(inquiry(action));
-				expect(link.protocol).toBe("mailto:");
-				expect(link.pathname).toBe("hi@railly.dev");
-				expect(link.searchParams.get("body")).toContain("Hi Railly,");
-				subjects.add(link.searchParams.get("subject"));
+				expect(link.origin + link.pathname).toBe(BOOKING_URL);
+				expect(link.searchParams.get("notes")).toBeTruthy();
+				notes.add(link.searchParams.get("notes"));
 				expect(contactEvent(`${path}/`, action)).toEqual({
 					name: "service_contact",
 					data: { page: path, action },
@@ -100,7 +109,7 @@ describe("independent services", () => {
 			});
 			expect(contactEvent(path, "someone@example.org")).toBeNull();
 		}
-		expect(subjects.size).toBe(Object.values(actions).flat().length);
+		expect(notes.size).toBe(Object.values(actions).flat().length);
 		expect(contactEvent("/advisory", "custom")).toBeNull();
 		expect(contactEvent("/advisory", "sprint")).toBeNull();
 		expect(contactEvent("/advisory?email=example", "review")).toBeNull();

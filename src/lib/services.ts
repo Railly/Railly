@@ -235,10 +235,12 @@ const inquiries = {
 
 export type Inquiry = keyof typeof inquiries;
 
+export const BOOKING_URL = "https://cal.com/railly/20min";
+
 export function inquiry(action: Inquiry) {
 	const [subject, ...questions] = inquiries[action];
-	const body = `Hi Railly,\n\n${questions.join("\n\n")}\n`;
-	return `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+	const notes = `${subject}\n\n${questions.join("\n")}`;
+	return `${BOOKING_URL}?${new URLSearchParams({ notes }).toString()}`;
 }
 
 export const serviceLinks = serviceList
@@ -253,7 +255,7 @@ ${service.intro}
 
 ${service.terms}
 
-Available in English and Spanish. Prices in USD. To discuss availability, email [${siteConfig.email}](mailto:${siteConfig.email}) with the subject “${service.label}”. This is independent work, not an offer from my employer.
+Available in English and Spanish. Prices in USD. Start with a 20-minute call at [cal.com/railly/20min](${BOOKING_URL}), or email [${siteConfig.email}](mailto:${siteConfig.email}) with the subject “${service.label}”. This is independent work, not an offer from my employer.
 
 - [${service.proof.label}](${link})
 - [Details and next steps](${siteConfig.url}${service.path})

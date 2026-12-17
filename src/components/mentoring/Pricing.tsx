@@ -92,7 +92,7 @@ export function Pricing({ tiers }: { tiers: Tier[] }) {
 						className="z-50 max-w-[16rem] origin-(--transform-origin) rounded-[4px] bg-foreground px-3 py-2 text-[12.5px] leading-snug text-background shadow-[3px_3px_0_var(--ed-shadow-2)] transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
 					>
 						Lower prices for developers in Latin America and Africa. Pick the
-						regional tab to see them, then write to me from that region.
+						regional tab to see them, then mention your region when booking.
 					</TooltipContent>
 				</Tooltip>
 				<span className="ed-label">
@@ -144,6 +144,8 @@ export function Pricing({ tiers }: { tiers: Tier[] }) {
 						<div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
 							<a
 								href={tier.href}
+								target="_blank"
+								rel="noopener noreferrer"
 								data-service-action={tier.action}
 								className={`ed-btn ${tier.featured ? "ed-btn-ink" : ""}`}
 							>
@@ -158,7 +160,8 @@ export function Pricing({ tiers }: { tiers: Tier[] }) {
 				))}
 			</ol>
 			<p className="ed-label">
-				Prices in USD. You book by email, so I can send the prep form first.
+				Prices in USD. Every option starts with a 20-minute call on Cal.com
+				before any payment link is sent.
 			</p>
 		</div>
 	);

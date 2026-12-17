@@ -33,7 +33,7 @@ const body = `# Railly Hugo
 
 ${serviceLinks}
 
-Available in English and Spanish. These are independent services, not employer or community endorsements. Send inquiries to hi@railly.dev. Use the individual pages for terms and examples.
+Available in English and Spanish. These are independent services, not employer or community endorsements. Start with a 20-minute call at https://cal.com/railly/20min or email hi@railly.dev. Use the individual pages for terms and examples.
 
 ## Primary resources
 

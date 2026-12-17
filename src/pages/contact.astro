@@ -7,7 +7,7 @@ import Section from "@/components/editorial/Section.astro";
 import PageLayout from "@/components/layout/PageLayout.astro";
 import { ogUrl } from "@/config/site";
 import Layout from "@/layouts/Layout.astro";
-import { serviceList } from "@/lib/services";
+import { BOOKING_URL, serviceList } from "@/lib/services";
 ---
 
 <Layout
@@ -18,9 +18,16 @@ import { serviceList } from "@/lib/services";
 	<PageLayout class="flex flex-col">
 		<PageHero eyebrow={["Contact", "English / Spanish"]} title="Work with me">
 			<Fragment slot="lede">
-				Choose a service below to see examples and pricing. For talks, press or a project that doesn’t fit a package, email me at
+				Choose a service below to see examples and pricing, or start with a 20-minute call at
+				<a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" class="ed-link text-foreground">cal.com/railly/20min</a>.
+				For talks or press, email
 				<a href="mailto:hi@railly.dev" class="ed-link text-foreground">hi@railly.dev</a>.
 			</Fragment>
+			<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+				<a class="ed-btn ed-btn-ink" href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
+					Book a 20-min call <span aria-hidden="true">↗</span>
+				</a>
+			</div>
 		</PageHero>
 
 		<Section id="h-services" number={1} title="Services" class="mt-10">

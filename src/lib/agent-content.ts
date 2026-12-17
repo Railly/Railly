@@ -91,7 +91,7 @@ ${highlightLinks}
 `,
 	"/contact": `# Contact Railly Hugo
 
-The canonical contact address for Railly Hugo and railly.dev is [hi@railly.dev](mailto:hi@railly.dev). Use it for collaboration, speaking, open-source work, developer tools, AI research, mentoring, press, or corrections to this website. Include a clear subject, the relevant project or page, and the action you are requesting.
+Start any service inquiry with a 20-minute intro call at [cal.com/railly/20min](https://cal.com/railly/20min). The canonical email address for Railly Hugo and railly.dev is [hi@railly.dev](mailto:hi@railly.dev) for speaking, press, or corrections to this website.
 
 ${serviceLinks}
 

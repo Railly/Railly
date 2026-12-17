@@ -34,18 +34,18 @@ const image = ogUrl({
 	<PageLayout class="flex flex-col">
 		<PageHero eyebrow={[service.label, "EN / ES", terms]} title={service.heading} lede={service.intro}>
 			<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-				<a class="ed-btn ed-btn-ink" href={inquiry(action)} data-service-action={action}>
+				<a class="ed-btn ed-btn-ink" href={inquiry(action)} target="_blank" rel="noopener noreferrer" data-service-action={action}>
 					{cta} <span aria-hidden="true">↗</span>
 				</a>
 				<ContactCopy />
 			</div>
 		</PageHero>
 		<slot />
-		<Section id="h-brief" title="What to send me" class="mt-16">
-			<p class="text-[15px] leading-relaxed text-foreground-2">{brief} I’ll confirm the scope, price and availability by email before we book.</p>
+		<Section id="h-brief" title="Start with a 20-minute call" class="mt-16">
+			<p class="text-[15px] leading-relaxed text-foreground-2">{brief} Book a 20-minute intro call first so we can confirm scope, timing and fit before any payment link is sent.</p>
 			<div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-				<a class="ed-btn" href={inquiry(action)} data-service-action={action}>{cta} <span aria-hidden="true">↗</span></a>
-				<span class="ed-label">English or Spanish · USD</span>
+				<a class="ed-btn" href={inquiry(action)} target="_blank" rel="noopener noreferrer" data-service-action={action}>{cta} <span aria-hidden="true">↗</span></a>
+				<span class="ed-label">20 min intro · English or Spanish · USD</span>
 			</div>
 			<p class="text-[13px] leading-relaxed text-foreground-2">I take on independent projects in a personal capacity. I check for conflicts before accepting work and don’t represent my employer.</p>
 		</Section>
