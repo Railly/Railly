@@ -43,6 +43,8 @@ export type BrandName =
 	| "chessBattle"
 	| "pintel"
 	| "latex0"
+	| "agentHacking"
+	| "tasteHacking"
 	| "petdex"
 	| "dotframe"
 	| "makeables"
@@ -434,6 +436,16 @@ export const brandRegistry: Record<BrandName, BrandEntry> = {
 		src: "/images/peru-gov-icon.png",
 		alt: "peru-gov",
 		label: "peru-gov",
+	},
+	agentHacking: {
+		kind: "image",
+		src: "/images/brand/agenthacking-mark.svg",
+		alt: "Agent Hacking",
+	},
+	tasteHacking: {
+		kind: "image",
+		src: "/images/brand/tastehacking-mark.svg",
+		alt: "Taste Hacking",
 	},
 	petdex: {
 		kind: "image",

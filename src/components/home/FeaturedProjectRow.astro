@@ -29,7 +29,7 @@ const starLabel =
 ---
 
 <ListRow href={project.url} external={project.url.startsWith("http")} title={project.name} meta={starLabel} arrow={false}>
-	<BrandIcon slot="leading" name={project.icon} width={14} height={14} />
+	<BrandIcon slot="leading" name={project.icon} title="" width={14} height={14} />
 	<span slot="description" class="flex flex-col gap-0.5">
 		<span>{project.description}</span>
 		{project.role && <span class="text-foreground-2">{project.role}</span>}

@@ -14,17 +14,50 @@ export interface Project {
 	role?: string;
 }
 
-export const projects: Project[] = [
+export const highlights: Project[] = [
+	{
+		slug: "agenthacking",
+		name: "Agent Hacking",
+		description:
+			"A workshop in Spanish on building a second brain for your coding agent.",
+		url: "https://agenthacking.dev",
+		icon: "agentHacking",
+		featured: true,
+	},
+	{
+		slug: "tastehacking",
+		name: "Taste Hacking",
+		description:
+			"A design course in Spanish on turning what you see into code with AI.",
+		url: "https://tastehacking.dev",
+		icon: "tasteHacking",
+		featured: true,
+	},
 	{
 		slug: "petdex",
 		name: "Petdex",
 		repo: "crafter-station/petdex",
-		description: "Animated pets for your coding agent",
+		description:
+			"Animated pets for coding agents. Built in a day, now at 4,000+ stars.",
 		url: "/work/petdex",
 		icon: "petdex",
 		featured: true,
 		role: "Created it. Hermes Agent reads its manifest directly.",
 	},
+	{
+		slug: "ojito",
+		name: "Ojito",
+		description:
+			"Save a window on your Mac and let your agent search what you saw.",
+		url: "https://ojito.dev",
+		icon: "ojito",
+		featured: true,
+		role: "Created it. A macOS app with an MCP for coding agents.",
+	},
+];
+
+export const projects: Project[] = [
+	...highlights,
 	{
 		slug: "agent-browser",
 		name: "agent-browser",
@@ -62,15 +95,6 @@ export const projects: Project[] = [
 		icon: "dotframe",
 		featured: true,
 		role: "Created it. One TypeScript codebase for web and native.",
-	},
-	{
-		slug: "ojito",
-		name: "Ojito",
-		description: "Your screen memory, readable by your agents",
-		url: "https://ojito.dev",
-		icon: "ojito",
-		featured: true,
-		role: "Created it. A macOS app with an MCP for coding agents.",
 	},
 	{
 		slug: "makeables",

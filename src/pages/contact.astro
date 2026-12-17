@@ -1,6 +1,5 @@
 ---
 import BrandIcon from "@/components/brand/BrandIcon.astro";
-import Button from "@/components/editorial/Button.astro";
 import List from "@/components/editorial/List.astro";
 import ListRow from "@/components/editorial/ListRow.astro";
 import PageHero from "@/components/editorial/PageHero.astro";
@@ -12,25 +11,19 @@ import { serviceList } from "@/lib/services";
 ---
 
 <Layout
-	image={ogUrl({ title: "Contact", description: "How to reach Railly Hugo for work, talks and press.", tag: "contact" })}
-	title="Contact Railly Hugo | railly.dev"
-	description="Official contact information for Railly Hugo, software engineer, open-source maintainer, speaker, and founder of Crafter Station."
+	image={ogUrl({ title: "Work with me", description: "Mentoring, developer tool reviews, AI workshops and partnerships.", tag: "contact" })}
+	title="Services and Contact | Railly Hugo"
+	description="Work with Railly Hugo on developer mentoring, technical advisory, AI workshops and custom projects, or partnerships. Available in English and Spanish."
 >
 	<PageLayout class="flex flex-col">
-		<PageHero eyebrow={["Contact", "Work", "Talks", "Press"]} title="Contact Railly Hugo">
+		<PageHero eyebrow={["Contact", "English / Spanish"]} title="Work with me">
 			<Fragment slot="lede">
-				The canonical contact address for Railly Hugo and railly.dev is
+				Choose a service below to see examples and pricing. For talks, press or a project that doesn’t fit a package, email me at
 				<a href="mailto:hi@railly.dev" class="ed-link text-foreground">hi@railly.dev</a>.
-				Use it for collaboration, speaking, open-source work, developer tools,
-				AI research, mentoring, press, or corrections to this website. Include a
-				clear subject, the relevant project or page, and the action you are requesting.
 			</Fragment>
-			<div class="flex flex-wrap gap-3">
-				<Button href="mailto:hi@railly.dev" variant="primary">hi@railly.dev</Button>
-			</div>
 		</PageHero>
 
-		<Section id="h-services" number={1} title="Work with me" class="mt-16">
+		<Section id="h-services" number={1} title="Services" class="mt-10">
 			<List>
 				{serviceList.map((s) => <ListRow href={s.path} title={s.label} description={s.summary} />)}
 			</List>

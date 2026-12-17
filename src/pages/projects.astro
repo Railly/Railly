@@ -12,7 +12,7 @@ import { withRepoStars } from "@/lib/github-stars";
 import BrandIcon from "../components/brand/BrandIcon.astro";
 
 const ogDescription =
-	"Open source developer tools and products by Railly Hugo: Petdex, agent-browser, issue-graph, dotframe, Makeables, peru-gov, and more.";
+	"Explore Agent Hacking and Taste Hacking, my courses in Spanish, and the tools I build for developers, including Petdex and Ojito.";
 const ogImage = ogUrl({
 	title: "Projects",
 	description: ogDescription,
@@ -35,7 +35,7 @@ const stars = new Intl.NumberFormat("en-US");
 	<PageLayout class="flex flex-col">
 		<PageHero
 			title="Projects"
-			eyebrow={["Open source", `${projectsWithStars.length} projects`]}
+			eyebrow={["Courses and tools", `${projectsWithStars.length} projects`]}
 			lede={ogDescription}
 			class="gap-5"
 		/>

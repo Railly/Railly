@@ -1,41 +1,52 @@
 ---
 // Site header shared by every page: identity on the left, sections on the right.
+import { serviceList } from "@/lib/services";
+
 const primary = [
-	{ href: "/projects", label: "Work" },
+	{ href: "/projects", label: "Projects" },
+	{ href: "/contact", label: "Services" },
+];
+const secondary = [
 	{ href: "/writing", label: "Writing" },
 	{ href: "/lab", label: "Lab" },
 	{ href: "/about", label: "About" },
 ];
 const more = [
-	{ href: "/contact", label: "Work with me" },
 	{ href: "/press", label: "Press" },
 	{ href: "/agents", label: "Agents" },
 	{ href: "/developers", label: "Developers" },
-	{ href: "/mentoring", label: "Mentoring" },
 	{ href: "/signal", label: "Signal" },
 	{ href: "/uses", label: "Uses" },
 ];
 
-const { pathname } = Astro.url;
-const isActive = (href: string) =>
-	pathname.startsWith(href) ||
-	(href === "/writing" && pathname.startsWith("/blog"));
-const moreActive = more.some((item) => isActive(item.href));
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+const matches = (path: string) =>
+	pathname === path || pathname.startsWith(`${path}/`);
+const current = (href: string) => {
+	if (pathname === href) return "page";
+	if (
+		matches(href) ||
+		(href === "/writing" && matches("/blog")) ||
+		(href === "/projects" && matches("/work")) ||
+		(href === "/contact" && serviceList.some(({ path }) => matches(path)))
+	)
+		return "location";
+};
+const moreActive = more.some((item) => current(item.href));
 ---
 
 <header class="site-header">
-	<nav aria-label="Main" class="mx-auto flex max-w-[42rem] items-center gap-3 px-6 py-5 text-[13px] sm:gap-4">
+	<nav aria-label="Main" class="mx-auto flex max-w-[42rem] items-center justify-between gap-3 px-6 py-5 text-[13px]">
 		<a href="/" class="id" aria-label="Railly Hugo, home" aria-current={pathname === "/" ? "page" : undefined}>
 			<span>Railly Hugo</span>
 			<span class="aka">aka</span>
 			<span class="px" aria-hidden="true" data-scramble="Hunter">Hunter</span>
 		</a>
-		<span class="flex-1"></span>
 		<ul class="flex items-center gap-3 sm:gap-4">
 			{
-				primary.map((item) => (
-					<li class:list={[(item.href === "/press" || item.href === "/writing") && "hidden sm:block"]}>
-						<a href={item.href} class="l" aria-current={isActive(item.href) ? "page" : undefined}>
+				[...primary, ...secondary].map((item) => (
+					<li class:list={[secondary.includes(item) && "hidden sm:block"]}>
+						<a href={item.href} class="l" aria-current={current(item.href)}>
 							{item.label}
 						</a>
 					</li>
@@ -45,12 +56,10 @@ const moreActive = more.some((item) => isActive(item.href));
 				<details class="more">
 					<summary class:list={["l", moreActive && "on"]}>More</summary>
 					<ul class="menu">
-						<li class="sm:hidden"><a href="/writing" class="l" aria-current={isActive("/writing") ? "page" : undefined}>Writing</a></li>
-						<li class="sm:hidden"><a href="/press" class="l" aria-current={isActive("/press") ? "page" : undefined}>Press</a></li>
 						{
-							more.map((item) => (
-								<li>
-									<a href={item.href} class="l" aria-current={isActive(item.href) ? "page" : undefined}>
+							[...secondary, ...more].map((item) => (
+								<li class:list={[secondary.includes(item) && "sm:hidden"]}>
+									<a href={item.href} class="l" aria-current={current(item.href)}>
 										{item.label}
 									</a>
 								</li>
@@ -89,6 +98,12 @@ const moreActive = more.some((item) => isActive(item.href));
 		font-weight: 500;
 		white-space: nowrap;
 	}
+	@media (max-width: 383px) {
+		.id .aka,
+		.id .px {
+			display: none;
+		}
+	}
 	.aka {
 		opacity: 0.55;
 		font-weight: 400;
@@ -112,11 +127,11 @@ const moreActive = more.some((item) => isActive(item.href));
 		list-style: none;
 	}
 	.l:hover,
-	.l[aria-current="page"],
+	.l[aria-current],
 	.l.on {
 		color: var(--color-foreground);
 	}
-	.l[aria-current="page"] {
+	.l[aria-current] {
 		text-decoration: underline;
 		text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
 		text-underline-offset: 0.3em;
@@ -140,6 +155,8 @@ const moreActive = more.some((item) => isActive(item.href));
 		display: grid;
 		gap: 0.5rem;
 		min-width: 9rem;
+		max-height: calc(100dvh - 5rem);
+		overflow-y: auto;
 		padding: 0.75rem 0.9rem;
 		background: var(--color-background);
 		border: 1px solid color-mix(in oklab, currentColor 12%, transparent);

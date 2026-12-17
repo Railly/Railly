@@ -1,9 +1,17 @@
 import { siteConfig } from "@/config/site";
+import { highlights } from "@/data/projects";
 import { buildLimaMarkdown } from "./lima-workshop";
 import { serviceForPath, serviceLinks, serviceMarkdown } from "./services";
 
 const canonical = (pathname: string) =>
 	new URL(pathname, siteConfig.url).toString();
+
+const highlightLinks = highlights
+	.map(
+		({ name, url, description }) =>
+			`- [${name}](${canonical(url)}): ${description}`,
+	)
+	.join("\n");
 
 const pages: Record<string, string> = {
 	"/": `# Railly Hugo
@@ -16,6 +24,10 @@ Railly Hugo is a Peruvian software engineer at Vercel Labs, founder of Crafter S
 - Find Railly's open-source projects, repositories, writing, talks, and public developer resources.
 - Retrieve structured project metadata or discover the canonical documentation for a project.
 - Contact Railly about developer tools, open source, AI research, speaking, mentoring, or collaboration.
+
+## Selected projects
+
+${highlightLinks}
 
 ## Work with me
 
@@ -69,6 +81,14 @@ This is the canonical developer-resource index for Railly Hugo and railly.dev. R
 
 The OpenAPI document covers only railly.dev's read-only public project catalog. There is no site-wide API key, authentication flow, webhook API, mutation API, or MCP endpoint. Follow each linked project's own documentation for installation and usage.
 `,
+	"/projects": `# Projects | Railly Hugo
+
+${highlightLinks}
+
+- [Full project catalog](${canonical("/api/projects.json")})
+- [Developer resources](${canonical("/developers")})
+- [Work with me](${canonical("/contact")})
+`,
 	"/contact": `# Contact Railly Hugo
 
 The canonical contact address for Railly Hugo and railly.dev is [hi@railly.dev](mailto:hi@railly.dev). Use it for collaboration, speaking, open-source work, developer tools, AI research, mentoring, press, or corrections to this website. Include a clear subject, the relevant project or page, and the action you are requesting.
@@ -101,8 +121,6 @@ const routeDescriptions: Record<string, string> = {
 	"/newsletter": "Newsletter issues published by Railly Hugo.",
 	"/press":
 		"Verified biographies, media resources, and press contact for Railly Hugo.",
-	"/projects":
-		"Open-source software and developer tools built or maintained by Railly Hugo.",
 	"/uses": "Hardware, software, and tools used by Railly Hugo.",
 	"/writing": "Technical writing and essays by Railly Hugo.",
 };

@@ -50,6 +50,33 @@ describe("agent readiness HTTP contract", () => {
 		expect(visibleText.length).toBeGreaterThan(500);
 	});
 
+	it("links the homepage highlights and services from the main directories", async () => {
+		const highlights = [
+			"https://agenthacking.dev",
+			"https://tastehacking.dev",
+			"/work/petdex",
+			"https://ojito.dev",
+		];
+		const services = ["/mentoring", "/advisory", "/workshops", "/partnerships"];
+		for (const [path, links] of [
+			["/", [...highlights, ...services]],
+			["/projects", highlights],
+			["/contact", services],
+		] as const) {
+			const response = await fetch(`${baseUrl}${path}`);
+			expect(response.status, path).toBe(200);
+			const html = await response.text();
+			const nav = html.match(
+				/<nav\b[^>]*aria-label="Main"[\s\S]*?<\/nav>/,
+			)?.[0];
+			expect(nav).toContain('href="/projects"');
+			expect(nav).toContain('href="/contact"');
+			expect(html).not.toContain('id="announcement-banner"');
+			const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
+			for (const link of links) expect(main, path).toContain(`href="${link}"`);
+		}
+	});
+
 	it("negotiates Markdown with correct cache headers", async () => {
 		const response = await fetch(baseUrl, {
 			headers: { Accept: "text/markdown" },

@@ -7,13 +7,15 @@ import AsciiField from "@/components/scene/AsciiField.astro";
 import InkReveal from "@/components/ui/InkReveal.astro";
 import { ogUrl, siteConfig } from "@/config/site";
 import { labExperiments } from "@/data/lab";
+import { highlights } from "@/data/projects";
 import Layout from "@/layouts/Layout.astro";
 import { compact, homeData } from "@/lib/home-data";
 import { serviceList } from "@/lib/services";
 
 const { projects, posts, appearances, achievements, videos } = await homeData();
-const featured = ["petdex", "ojito"];
-const tools = projects.filter((p) => !featured.includes(p.slug)).slice(0, 4);
+const tools = projects
+	.filter((project) => !highlights.some((item) => item.slug === project.slug))
+	.slice(0, 4);
 const year = (d: Date) => d.getFullYear();
 
 const experience = [
@@ -90,41 +92,43 @@ const markFor = (...texts: (string | undefined)[]) => {
 		</header>
 
 		<section aria-labelledby="h-now">
-			<h2 data-ink-view data-ink="agents" id="h-now">What I've been working on</h2>
-			<a href="https://tastehacking.dev" class="card lab feature">
-				<div class="art art-taste" aria-hidden="true">
-					<img src="/images/brand/tastehacking-mark.svg" alt="" class="taste-mark" />
-				</div>
-				<div class="lab-text">
-					<p class="lab-meta">New course</p>
-					<h3><img src="/images/brand/tastehacking-mark.svg" alt="" width="16" height="16" class="mark" />Taste Hacking</h3>
-					<p>My design engineering course in Spanish, about naming what you see so your agent can build it. Edition 01 opened hack0's workshops, and edition 02 has a waitlist.</p>
-				</div>
-			</a>
-			<div class="grid gap-6 sm:grid-cols-2">
-				<a href="/work/petdex" class="card">
-					<div class="art art-pet" aria-hidden="true">
-						<span class="sprite" style="background-image:url(/images/petdex/boba.webp)"></span>
-						<span class="sprite" style="background-image:url(/images/petdex/bee-teemo.webp)"></span>
-						<span class="sprite" style="background-image:url(/images/petdex/aurelion-sol.webp)"></span>
-					</div>
-					<h3><img src="/images/brand/petdex-mark.svg" alt="" width="16" height="16" class="mark" />Petdex</h3>
-					<p>Animated pets for your coding agent. Built in a day, now 4,000+ stars, 78k npm downloads, and a dependency of Hermes Agent.</p>
-				</a>
-				<a href="https://ojito.dev" class="card">
-					<div class="art art-ojito" aria-hidden="true">
-						<img src="/images/brand/ojito-wordmark-dark.svg" alt="" class="ojito-word" />
-					</div>
-					<h3><img src="/images/brand/ojito-mark.svg" alt="" width="16" height="16" class="mark dark:hidden" /><img src="/images/brand/ojito-mark-light.svg" alt="" width="16" height="16" class="mark hidden dark:inline-block" />Ojito</h3>
-					<p>Your screen memory, readable by your agents. ⌘⌘ saves any window with its full content, ⌥⌥ finds it, and an MCP lets coding agents read what you read.</p>
-				</a>
+			<div class="section-head">
+				<h2 data-ink-view data-ink="agents" id="h-now">What I’m working on</h2>
+				<a class="u" href="/projects">All projects <span aria-hidden="true">→</span></a>
+			</div>
+			<div class="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 sm:gap-y-8">
+				{highlights.map(({ slug, name, description, url }) => (
+					<a href={url} class="card highlight">
+						<div class:list={["art", `art-${slug}`]} aria-hidden="true">
+							{slug === "petdex" ? (
+								["boba", "bee-teemo", "aurelion-sol"].map((pet) => (
+									<span class="sprite" style={`background-image:url(/images/petdex/${pet}.webp)`}></span>
+								))
+							) : slug === "ojito" ? (
+								<img src="/images/brand/ojito-wordmark-dark.svg" alt="" class="ojito-word" />
+							) : (
+								<img src={`/images/brand/${slug}-mark.svg`} alt="" class="course-mark" />
+							)}
+						</div>
+						<h3>
+							<picture>
+								{slug === "ojito" && <source media="(prefers-color-scheme: dark)" srcset="/images/brand/ojito-mark-light.svg" />}
+								<img src={`/images/brand/${slug}-mark.svg`} alt="" width="16" height="16" class="mark" />
+							</picture>{name}
+						</h3>
+						<p>{description}</p>
+					</a>
+				))}
 			</div>
 		</section>
 
 		<section aria-labelledby="h-services">
-			<h2 data-ink-view id="h-services">Work with me</h2>
+			<div class="section-head">
+				<h2 data-ink-view id="h-services">Work with me</h2>
+				<a class="u" href="/contact">Contact <span aria-hidden="true">→</span></a>
+			</div>
 			{serviceList.map((service) => (
-				<a href={service.path} class="r tool">
+				<a href={service.path} class="r service">
 					<span class="n">{service.label}</span>
 					<span class="d">{service.summary}</span>
 					<span class="m" aria-hidden="true">→</span>
@@ -230,6 +234,21 @@ const markFor = (...texts: (string | undefined)[]) => {
 		font-weight: 500;
 		margin-bottom: 1rem;
 	}
+	.section-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin-bottom: 1rem;
+	}
+	.section-head h2 {
+		margin: 0;
+	}
+	.section-head a {
+		font-size: 13px;
+		color: var(--color-foreground-2);
+		white-space: nowrap;
+	}
 	.u {
 		text-decoration: underline;
 		text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
@@ -279,7 +298,7 @@ const markFor = (...texts: (string | undefined)[]) => {
 			3px 3px 0 color-mix(in oklab, currentColor 10%, transparent);
 		transition: box-shadow 0.25s ease;
 	}
-	.art-pet {
+	.art-petdex {
 		background-color: #ece4f4;
 	}
 	/* Ojito keeps its night tile in both themes, like the ojito.dev hero. */
@@ -293,49 +312,33 @@ const markFor = (...texts: (string | undefined)[]) => {
 		width: 100%;
 		height: auto;
 	}
-	/* Taste Hacking: the bitten coral card on a milk tile, ink at night, like tastehacking.dev. */
-	.feature {
-		margin-bottom: 1.5rem;
-	}
-	.art-taste {
+	.art-agenthacking,
+	.art-tastehacking {
 		align-items: center;
 		padding: 0;
-		background-color: #fbfaf7;
-		color: #1f1a17;
+		background-color: color-mix(in oklab, var(--course-color) 6%, var(--color-background));
 	}
-	.taste-mark {
+	.art-agenthacking {
+		--course-color: #2f6bff;
+	}
+	.art-tastehacking {
+		--course-color: #ff6b5c;
+	}
+	.course-mark {
 		width: 34%;
 		height: auto;
-		filter: drop-shadow(0 10px 16px rgb(31 26 23 / 0.18));
-		transition: transform 0.25s ease;
+		filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.14));
 	}
-	.card:hover .taste-mark {
-		transform: rotate(-4deg) scale(1.03);
-	}
-	@media (prefers-color-scheme: dark) {
-		.art-taste {
-			background-color: #1f1a17;
-			color: #fbfaf7;
+	@media (prefers-reduced-motion: no-preference) {
+		.course-mark {
+			transition: transform 0.25s ease;
 		}
-	}
-	@media (max-width: 640px) {
-		.feature.lab .lab-meta {
-			margin-top: 0.85rem;
-		}
-		.feature.lab .lab-text h3 {
-			margin-top: 0.2rem;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.taste-mark {
-			transition: none;
-		}
-		.card:hover .taste-mark {
-			transform: none;
+		.card:hover .course-mark {
+			transform: rotate(-4deg) scale(1.03);
 		}
 	}
 	@media (prefers-color-scheme: dark) {
-		.art-pet {
+		.art-petdex {
 			background-color: #1d1a26;
 		}
 	}
@@ -405,24 +408,19 @@ const markFor = (...texts: (string | undefined)[]) => {
 			inset 0 0 0 1px color-mix(in oklab, currentColor 22%, transparent),
 			3px 3px 0 color-mix(in oklab, currentColor 18%, transparent);
 	}
-	.card h3 .mark {
-		display: inline-block;
+	.highlight h3 {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	.highlight .mark {
 		width: 16px;
 		height: 16px;
-		margin-right: 0.45rem;
-		vertical-align: -0.2em;
 		border-radius: 3px;
 	}
-	.card h3 .mark.hidden {
-		display: none;
-	}
-	@media (prefers-color-scheme: dark) {
-		.card h3 .mark.dark\:hidden {
-			display: none;
-		}
-		.card h3 .mark.hidden {
-			display: inline-block;
-		}
+	.highlight p {
+		opacity: 0.72;
+		text-wrap: pretty;
 	}
 	.card:focus-visible,
 	.r:focus-visible {
@@ -461,6 +459,7 @@ const markFor = (...texts: (string | undefined)[]) => {
 		align-items: center;
 		gap: 0.3rem;
 	}
+	.r.service,
 	.r.tool {
 		grid-template-columns: 8.5rem minmax(0, 1fr) 2.5rem;
 	}
@@ -550,8 +549,41 @@ const markFor = (...texts: (string | undefined)[]) => {
 		.r.tool {
 			grid-template-columns: minmax(0, 1fr) auto;
 		}
-		.r .d {
+		.r:not(.service) .d {
 			display: none;
+		}
+		.r.service {
+			grid-template-columns: minmax(0, 1fr) auto;
+			row-gap: 0.1rem;
+			padding-block: 0.75rem;
+		}
+		.service .d {
+			grid-column: 1;
+			font-size: 13.5px;
+			opacity: 0.7;
+		}
+		.service .m {
+			grid-column: 2;
+			grid-row: 1 / span 2;
+			align-self: center;
+		}
+		.highlight h3 {
+			margin-top: 0.65rem;
+			font-size: 14px;
+		}
+		.highlight p {
+			font-size: 13.5px;
+		}
+		.course-mark {
+			width: 40%;
+		}
+	}
+	@media (max-width: 359px) {
+		.section-head {
+			flex-wrap: wrap;
+		}
+		.highlight h3 {
+			gap: 0.2rem;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

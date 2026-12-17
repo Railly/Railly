@@ -1,5 +1,4 @@
 ---
-import AnnouncementBanner from "@/components/layout/AnnouncementBanner.astro";
 import Favicons from "@/components/seo/Favicons.astro";
 import MetaTags from "@/components/seo/MetaTags.astro";
 import StructuredData from "@/components/seo/StructuredData.astro";
@@ -31,8 +30,6 @@ const {
 const canonicalURL = new URL(siteConfig.url);
 canonicalURL.pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 const socialImageURL = new URL(image, siteConfig.url);
-const showLimaBanner =
-	Astro.url.pathname !== "/lima" && !Astro.url.pathname.startsWith("/lima/");
 ---
 
 <!doctype html>
@@ -70,15 +67,6 @@ const showLimaBanner =
 		<script defer src="https://counterscale.raillyhugo.workers.dev/tracker.js" data-site-id="railly-dev"></script>
 	</head>
 	<body class="min-h-screen bg-background text-foreground antialiased">
-		{showLimaBanner && (
-			<AnnouncementBanner
-				href="/lima"
-				city="Lima"
-				detail="Sáb 19 dic · 12 sillas"
-				cta="Ver taller"
-				dismissKey="banner-dismissed-agent-hacking-01"
-			/>
-		)}
 		<slot />
 	</body>
 </html>
