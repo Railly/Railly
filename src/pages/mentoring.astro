@@ -8,9 +8,11 @@ import PullQuote from "@/components/editorial/PullQuote.astro";
 import Section from "@/components/editorial/Section.astro";
 import Timeline from "@/components/editorial/Timeline.astro";
 import PageLayout from "@/components/layout/PageLayout.astro";
+import CalendarModal from "@/components/mentoring/CalendarModal.astro";
 import { Faq } from "@/components/mentoring/Faq";
 import { Pricing } from "@/components/mentoring/Pricing";
 import { TakeHome } from "@/components/mentoring/TakeHome";
+import { calLinks } from "@/config/booking";
 import { ogUrl } from "@/config/site";
 import Layout from "@/layouts/Layout.astro";
 import { inquiry, services } from "@/lib/services";
@@ -52,78 +54,54 @@ const tiers = [
 		ppp: null,
 		cadence: "20 min · limited slots",
 		description:
-			"For students, career changers and Crafter Station members. Book a 20-minute slot directly.",
+			"For students, career changers and Crafter Station members. Request one of four spots each month.",
 		includes: ["Short written summary", "One clear next step"],
-		cta: "Book 20-min call",
+		cta: "Request free office hours",
 		href: inquiry("office-hours"),
+		regionalHref: null,
 		action: "office-hours",
 		featured: false,
 	},
 	{
-		name: "Deep session",
-		price: "$89",
-		regionalPrice: "$59",
-		ppp: "$59 in LATAM & Africa",
-		cadence: "60 min · 1:1",
-		description: "One problem, properly. I read your prep form before we talk.",
-		includes: [
-			"Branded report + full transcript",
-			"The Playbook",
-			"Your personal mentor skill",
-			"Day-30 follow-up",
-		],
-		cta: "Book 20-min intro call",
-		href: inquiry("deep-session"),
-		action: "deep-session",
-		featured: true,
-	},
-	{
-		name: "4-week sprint",
-		price: "$249",
-		regionalPrice: "$169",
-		ppp: "$169 in LATAM & Africa",
-		cadence: "3 sessions · async review",
+		name: "Focus session",
+		price: "$69",
+		regionalPrice: "$49",
+		ppp: "$49 in LATAM & Africa",
+		cadence: "30 min · 1:1 · written report",
 		description:
-			"One stated outcome: a visible profile, or an agent workflow installed.",
+			"Bring a portfolio, a career decision or an agent workflow. We’ll work through one specific question.",
 		includes: [
-			"Everything in Deep session",
-			"Report after each session",
-			"Async review between sessions",
-			"Outcome checklist we agree on day 1",
+			"30 minutes on one topic",
+			"Personalized report afterwards",
+			"No separate intro call",
+			"Spanish or English",
 		],
-		cta: "Book 20-min intro call",
-		href: inquiry("sprint"),
-		action: "sprint",
-		featured: false,
+		cta: "Request a 30-min session",
+		href: inquiry("focus-session"),
+		regionalHref: inquiry("focus-session", calLinks.mentoringRegional),
+		action: "focus-session",
+		featured: true,
 	},
 ];
 
 const deliverables = [
 	{
 		title: "Report",
-		detail: "Context, topics, recommendations, next steps, resources.",
-		tag: "PDF",
-	},
-	{
-		title: "Transcript",
-		detail: "The whole conversation, corrected, so you can re-read it.",
-		tag: "PDF",
-	},
-	{
-		title: "The Playbook",
-		detail: "Everything I tell mentees, written once. 12 chapters, updated.",
-		tag: "Mentees only",
-	},
-	{
-		title: "Mentor skill",
 		detail:
-			"An agent that knows my advice and your report. Works in Claude Code or a Claude project.",
-		tag: "Mentees only",
+			"Context, what we covered, recommendations, next steps and resources. Written after the session and sent to you.",
+		tag: "PDF",
 	},
 	{
-		title: "Day-30 follow-up",
-		detail: "I check in on your next steps a month later.",
-		tag: "Message",
+		title: "Next steps",
+		detail:
+			"A short list you can start on the same week, ordered by what moves first.",
+		tag: "In the report",
+	},
+	{
+		title: "Resources",
+		detail:
+			"The links, tools and reading we mentioned, with a note on what each one is for.",
+		tag: "In the report",
 	},
 ];
 
@@ -279,51 +257,61 @@ const reportPreview = {
 };
 
 const reportBlurb =
-	"You get a personalized report with everything we discussed: context, key topics, concrete recommendations, next steps, and resources. Branded, structured, yours to keep.";
+	"A personalized report written after the session: context, key topics, concrete recommendations, next steps and resources. Yours to keep.";
 
 const steps = [
 	{
-		when: "Day 0",
-		title: "Book a 20-min call",
+		when: "Request",
+		title: "Request a time",
 		description:
-			"Pick an option and book a 20-minute slot on cal.com/railly/20min. After we confirm fit, I send the prep form and payment link.",
+			"Pick a slot on the calendar and say what you want to work on. A request is not a confirmed booking.",
 	},
 	{
-		when: "Before we talk",
-		title: "Prep form",
+		when: "Review",
+		title: "I read it",
 		description:
-			"A few questions about where you are. I read it before the call.",
+			"I check that the topic fits what I can help with. If it doesn't, I say so and point you to something better.",
 	},
 	{
-		when: "The session",
-		title: "We talk",
-		description: "One problem, properly. Spanish or English.",
-	},
-	{
-		when: "After the call",
-		title: "Report + transcript",
+		when: "Confirm",
+		title: "Approval and payment",
 		description:
-			"Both land in your inbox, with the Playbook and your mentor skill.",
+			"Once I approve the slot, I confirm the time and send the payment details. Nothing is charged automatically.",
 	},
 	{
-		when: "Day 30",
-		title: "Follow-up",
-		description: "I check in on your next steps a month later.",
+		when: "30 min",
+		title: "The session",
+		description:
+			"We work on your question in Spanish or English. No separate intro call.",
+	},
+	{
+		when: "After",
+		title: "Your report",
+		description:
+			"A personalized report with what we covered, recommendations, next steps and resources.",
 	},
 ];
 
 const faq = [
 	{
 		q: "Is there still a free option?",
-		a: "Yes. Office hours are free: 20 minutes, limited slots, for students, career changers and Crafter Station members. Book directly with the office hours button above.",
+		a: "Yes. Office hours are free: 20 minutes with limited slots, for students, career changers and Crafter Station members. Request a slot above. I review each request.",
 	},
 	{
-		q: "How do I book and pay?",
-		a: "Start by booking a 20-minute call on cal.com/railly/20min from the option you want. After we confirm fit and scope, I send the prep form and payment link. Nothing is charged on this page.",
+		q: "How do I request a session?",
+		a: "Choose a time at least 48 hours ahead. I review your request before confirming. For a Focus session, I send payment details separately. Cal.com won’t charge you.",
 	},
 	{
-		q: "What is the mentor skill?",
-		a: "An agent that knows my advice and your report. It works in Claude Code or a Claude project, so you can keep asking questions after we talk.",
+		q: "Is there an intro call first?",
+		a: "No. The request asks what you want to work on, and I read it before confirming. The 30 minutes are the session, not a sales call.",
+	},
+	{
+		q: "What does the report include?",
+		a: "A personalized report: the context you brought, the topics we covered, concrete recommendations, next steps and the resources we mentioned.",
+	},
+	{
+		q: "Do you record the session?",
+		a: "No, not unless we agree on it before we start. The report covers what we discussed in writing, so you don't have to take notes.",
 	},
 	{
 		q: "What if it doesn't help?",
@@ -351,13 +339,13 @@ const ogImage = ogUrl({
 >
 	<PageLayout class="flex flex-col">
 		<PageHero
-			eyebrow="Spanish or English · $89 per hour · $59 in LATAM & Africa"
+			eyebrow="Spanish or English · $69 per 30 min · $49 in LATAM & Africa"
 			title={services.mentoring.heading}
 			lede={services.mentoring.intro}
 		>
 			<div class="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<Button href="#options" variant="primary">See options <span aria-hidden="true">&darr;</span></Button>
-				<span class="ed-label">Free 20 min office hours available</span>
+				<span class="ed-label">Free 20-min office hours, limited slots</span>
 			</div>
 		</PageHero>
 
@@ -381,6 +369,7 @@ const ogImage = ogUrl({
 
 		<Section id="h-options" anchor="options" number={2} title="Ways to work together" class="scroll-mt-24">
 			<Pricing client:visible tiers={tiers} />
+			<CalendarModal fallback={calLinks.mentoring} />
 			<p class="text-[14.5px] leading-relaxed text-foreground-2">
 				Mentoring is one developer at a time. Bringing a team? See
 				<a href="/workshops" class="ed-link text-foreground">AI workshops and custom projects</a>. Building a developer tool? See

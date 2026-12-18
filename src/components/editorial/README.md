@@ -65,7 +65,7 @@ All accept `class`. Primitive internals sit in `@layer components`, so Tailwind 
 Eyebrow, Redaction H1, lede. Extras (buttons, a `StatStrip`) go in the default slot. Use the `lede` slot for a lede with links. `srTitle` renders a screen-reader H1 when the visible opener is not a title.
 
 ```astro
-<PageHero eyebrow={["1:1 mentoring", "Spanish or English", "from $59"]} title="Mentoring">
+<PageHero eyebrow={["1:1 mentoring", "Spanish or English", "from $49"]} title="Mentoring">
 	<Fragment slot="lede">Most of them ask me the <a href="/blog/x" class="ed-link text-foreground">same three things</a>.</Fragment>
 	<Button href="#options" variant="primary">See options</Button>
 </PageHero>
@@ -129,7 +129,7 @@ Use `as="div"` to render a row outside a `List`.
 Name, dotted leader, value. `size="lg"` (default) is the pricing row: Redaction name, large mono value, optional `index` and `meta` line, body in the slot. `size="sm"` is a compact sans line for specs or inventories.
 
 ```astro
-<MenuRow index="02" name="Deep session" value="$89" meta="60 min · 1:1">
+<MenuRow index="02" name="Focus session" value="$69" meta="30 min · 1:1">
 	<p class="text-[14.5px] text-foreground-2">One problem, properly.</p>
 </MenuRow>
 <MenuRow size="sm" name="Keyboard" value="Keychron K2" />

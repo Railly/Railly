@@ -3,7 +3,6 @@ import {
 	SegmentedControlIndicator,
 	SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { useState } from "react";
 
 export type Tier = {
@@ -16,6 +15,7 @@ export type Tier = {
 	includes: string[];
 	cta: string;
 	href: string;
+	regionalHref: string | null;
 	action: string;
 	featured: boolean;
 };
@@ -26,6 +26,12 @@ function priceFor(tier: Tier, region: Region) {
 	return region === "regional" && tier.regionalPrice
 		? tier.regionalPrice
 		: tier.price;
+}
+
+function hrefFor(tier: Tier, region: Region) {
+	return region === "regional" && tier.regionalHref
+		? tier.regionalHref
+		: tier.href;
 }
 
 function Price({ tier, region }: { tier: Tier; region: Region }) {
@@ -78,27 +84,10 @@ export function Pricing({ tiers }: { tiers: Tier[] }) {
 						</SegmentedControlItem>
 					))}
 				</SegmentedControl>
-				<Tooltip toggleable delay={150}>
-					<TooltipTrigger
-						aria-label="About regional pricing"
-						className="inline-flex size-6 cursor-help items-center justify-center rounded-full border border-[var(--ed-line-2)] font-serif text-[13px] italic text-foreground-2 hover:border-foreground hover:text-foreground"
-					>
-						i
-					</TooltipTrigger>
-					<TooltipContent
-						side="top"
-						sideOffset={8}
-						collisionPadding={16}
-						className="z-50 max-w-[16rem] origin-(--transform-origin) rounded-[4px] bg-foreground px-3 py-2 text-[12.5px] leading-snug text-background shadow-[3px_3px_0_var(--ed-shadow-2)] transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
-					>
-						Lower prices for developers in Latin America and Africa. Pick the
-						regional tab to see them, then mention your region when booking.
-					</TooltipContent>
-				</Tooltip>
-				<span className="ed-label">
+				<span className="ed-label" aria-live="polite">
 					{region === "regional"
-						? "Showing LATAM & Africa prices"
-						: "Prices in USD"}
+						? "For residents of Latin America and Africa · USD"
+						: "Prices in USD · Choose your region of residence"}
 				</span>
 			</div>
 
@@ -143,10 +132,12 @@ export function Pricing({ tiers }: { tiers: Tier[] }) {
 						</ul>
 						<div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
 							<a
-								href={tier.href}
+								href={hrefFor(tier, region)}
 								target="_blank"
 								rel="noopener noreferrer"
 								data-service-action={tier.action}
+								data-cal-mode={tier.action}
+								data-cal-booking=""
 								className={`ed-btn ${tier.featured ? "ed-btn-ink" : ""}`}
 							>
 								{tier.cta}
@@ -160,8 +151,8 @@ export function Pricing({ tiers }: { tiers: Tier[] }) {
 				))}
 			</ol>
 			<p className="ed-label">
-				Prices in USD. Every option starts with a 20-minute call on Cal.com
-				before any payment link is sent.
+				I review each request. For a Focus session, I send payment details after
+				approval. Office hours are free.
 			</p>
 		</div>
 	);

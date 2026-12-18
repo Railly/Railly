@@ -1,5 +1,5 @@
 const actions = {
-	"/mentoring": ["office-hours", "deep-session", "sprint"],
+	"/mentoring": ["office-hours", "focus-session"],
 	"/advisory": ["review", "decision"],
 	"/workshops": [
 		"workshop",

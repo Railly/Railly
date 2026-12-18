@@ -1,3 +1,4 @@
+import { calLinks } from "@/config/booking";
 import { siteConfig } from "@/config/site";
 
 export const customProject =
@@ -79,12 +80,16 @@ export const services = {
 		heading: "1:1 developer mentoring",
 		title: "1:1 Developer Mentoring in English or Spanish | Railly Hugo",
 		description:
-			"Work with Railly Hugo on your developer portfolio, remote career or coding agent workflow. Choose free office hours, a deep session or a four-week sprint.",
+			"Work with Railly Hugo on your developer portfolio, remote career or coding agent workflow. Choose free office hours or a 30-minute Focus session.",
 		intro:
 			"Bring a project, a portfolio or a career decision. We’ll work on it together and pick one change you can make this week. I mentor developers in English and Spanish, including those looking for their first remote role from Latin America.",
 		summary: "Work on your career, portfolio or coding workflow.",
 		terms:
-			"Free 20-minute office hours for students, career changers and Crafter Station members. A 60-minute deep session is $89, or $59 in Latin America and Africa. A four-week sprint is $249, or $169 in those regions.",
+			"Free 20-minute office hours for students, career changers and Crafter Station members, with limited slots. A 30-minute Focus session is $69, or $49 in Latin America and Africa, and includes a personalized written report.",
+		booking: {
+			request: `Request a 30-minute Focus session at [cal.com/railly/mentoring](${calLinks.mentoring}); the regional price uses [cal.com/railly/mentoring-regional](${calLinks.mentoringRegional}). Every request is reviewed before the time is confirmed, and payment is arranged after that review. Requesting a slot charges nothing and takes no card.`,
+			officeHours: `Free office hours: [cal.com/railly/office-hours](${calLinks.officeHours}).`,
+		},
 		proof: {
 			label: "Questions developers bring to mentoring",
 			href: "/blog/what-4-developers-asked-me",
@@ -159,24 +164,6 @@ export function serviceForPath(path: string) {
 }
 
 const inquiries = {
-	"office-hours": [
-		"Mentoring: office hours",
-		"What are you working on?",
-		"What would you like to ask?",
-		"Language and time zone",
-	],
-	"deep-session": [
-		"Mentoring: deep session",
-		"What do you want to change?",
-		"Project or portfolio link (optional)",
-		"Region and preferred language",
-	],
-	sprint: [
-		"Mentoring: four-week sprint",
-		"Your four-week goal",
-		"What you’ve tried",
-		"Region and preferred language",
-	],
 	review: [
 		"Advisory: developer tool review",
 		"Public product or documentation link",
@@ -233,14 +220,22 @@ const inquiries = {
 	],
 } as const;
 
-export type Inquiry = keyof typeof inquiries;
+export type Inquiry = keyof typeof inquiries | "office-hours" | "focus-session";
 
-export const BOOKING_URL = "https://cal.com/railly/20min";
+export const BOOKING_URL = calLinks.intro;
 
-export function inquiry(action: Inquiry) {
+const mentoringBooking = {
+	"office-hours": calLinks.officeHours,
+	"focus-session": calLinks.mentoring,
+} as const;
+
+export function inquiry(action: Inquiry, base?: string) {
+	if (action === "office-hours" || action === "focus-session") {
+		return base ?? mentoringBooking[action];
+	}
 	const [subject, ...questions] = inquiries[action];
 	const notes = `${subject}\n\n${questions.join("\n")}`;
-	return `${BOOKING_URL}?${new URLSearchParams({ notes }).toString()}`;
+	return `${base ?? BOOKING_URL}?${new URLSearchParams({ notes }).toString()}`;
 }
 
 export const serviceLinks = serviceList
@@ -249,13 +244,17 @@ export const serviceLinks = serviceList
 
 export function serviceMarkdown(service: Service) {
 	const link = new URL(service.proof.href, siteConfig.url);
+	const booking =
+		"booking" in service
+			? `${service.booking.request}\n\n${service.booking.officeHours}`
+			: `Start with a 20-minute call at [cal.com/railly/20min](${BOOKING_URL}).`;
 	return `# ${service.heading} | Railly Hugo
 
 ${service.intro}
 
 ${service.terms}
 
-Available in English and Spanish. Prices in USD. Start with a 20-minute call at [cal.com/railly/20min](${BOOKING_URL}), or email [${siteConfig.email}](mailto:${siteConfig.email}) with the subject “${service.label}”. This is independent work, not an offer from my employer.
+Available in English and Spanish. Prices in USD. ${booking} Or email [${siteConfig.email}](mailto:${siteConfig.email}) with the subject “${service.label}”. This is independent work, not an offer from my employer.
 
 - [${service.proof.label}](${link})
 - [Details and next steps](${siteConfig.url}${service.path})

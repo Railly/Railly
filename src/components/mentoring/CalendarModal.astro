@@ -1,0 +1,136 @@
+---
+interface Props {
+	fallback: string;
+}
+
+const { fallback } = Astro.props;
+---
+
+<dialog class="ed m-cal" data-cal aria-labelledby="cal-dialog-title">
+	<div class="m-cal-head">
+		<div class="flex min-w-0 flex-col gap-1">
+			<h2 id="cal-dialog-title" data-cal-title class="font-serif text-[19px] leading-tight font-normal">Pick a time</h2>
+			<p class="ed-label" data-cal-note>Choose a slot on the calendar.</p>
+		</div>
+		<button type="button" class="ed-btn m-cal-close" data-cal-close autofocus>
+			Close <span aria-hidden="true">✕</span>
+		</button>
+	</div>
+	<div class="m-cal-body" data-cal-frame>
+		<p class="ed-label p-6">Loading the calendar…</p>
+	</div>
+	<p class="ed-label m-cal-foot">
+		Calendar not loading?
+		<a class="ed-link text-foreground" data-cal-direct data-cal-default={fallback} href={fallback} target="_blank" rel="noopener noreferrer">Open it in a new tab ↗</a>
+	</p>
+</dialog>
+
+<script>
+	import { recordContact } from "@/lib/service-events";
+
+	const copy = {
+		"office-hours": {
+			title: "Free office hours · 20 min",
+			note: "Free by request · Up to four spots per month.",
+		},
+		"focus-session": {
+			title: "Focus session · 30 min",
+			note: "Subject to approval. I send payment details separately.",
+		},
+	} as const;
+
+	const dialog = () =>
+		document.querySelector<HTMLDialogElement>("dialog[data-cal]");
+
+	function placeholder() {
+		const note = document.createElement("p");
+		note.className = "ed-label p-6";
+		note.textContent = "Loading the calendar…";
+		return note;
+	}
+
+	function resetCalendar(element: HTMLDialogElement) {
+		const frame = element.querySelector<HTMLElement>("[data-cal-frame]");
+		const direct = element.querySelector<HTMLAnchorElement>("[data-cal-direct]");
+		frame?.replaceChildren(placeholder());
+		if (direct?.dataset.calDefault) direct.href = direct.dataset.calDefault;
+	}
+
+	function openCalendar(
+		element: HTMLDialogElement,
+		link: HTMLAnchorElement,
+		url: string,
+	) {
+		if (element.open) return;
+		const frame = element.querySelector<HTMLElement>("[data-cal-frame]");
+		const direct = element.querySelector<HTMLAnchorElement>("[data-cal-direct]");
+		const title = element.querySelector<HTMLElement>("[data-cal-title]");
+		const note = element.querySelector<HTMLElement>("[data-cal-note]");
+		if (!frame) return;
+
+		const mode = link.dataset.calMode as keyof typeof copy | undefined;
+		const entry = mode ? copy[mode] : undefined;
+		if (title) {
+			title.textContent = entry
+				? `${entry.title}${url.includes("mentoring-regional") ? " · LATAM & Africa" : ""}`
+				: "Pick a time";
+		}
+		if (note) {
+			note.textContent = entry ? entry.note : "Choose a slot on the calendar.";
+		}
+
+		const iframe = document.createElement("iframe");
+		iframe.className = "m-cal-frame";
+		iframe.title = "Cal.com scheduling calendar for Railly Hugo";
+		iframe.loading = "lazy";
+		iframe.referrerPolicy = "strict-origin-when-cross-origin";
+		iframe.setAttribute(
+			"sandbox",
+			"allow-scripts allow-same-origin allow-forms allow-popups",
+		);
+		iframe.src = url;
+		frame.replaceChildren(iframe);
+		if (direct) direct.href = url;
+
+		if (element.dataset.calWired !== "1") {
+			element.dataset.calWired = "1";
+			element.addEventListener("close", () => resetCalendar(element));
+		}
+
+		element.showModal();
+	}
+
+	function onClick(event: MouseEvent) {
+		if (event.defaultPrevented || event.button !== 0) return;
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		if (!(event.target instanceof Element)) return;
+
+		const element = dialog();
+		if (!element || typeof element.showModal !== "function") return;
+
+		if (event.target.closest("[data-cal-close]")) {
+			event.preventDefault();
+			element.close();
+			return;
+		}
+		if (event.target === element) {
+			element.close();
+			return;
+		}
+
+		const link = event.target.closest<HTMLAnchorElement>("a[data-cal-booking]");
+		if (!link?.href) return;
+		event.preventDefault();
+		if (link.dataset.serviceAction) recordContact(link.dataset.serviceAction);
+		openCalendar(element, link, link.href);
+	}
+
+	function init() {
+		if (document.documentElement.dataset.calBound === "1") return;
+		document.documentElement.dataset.calBound = "1";
+		document.addEventListener("click", onClick, true);
+	}
+
+	init();
+	document.addEventListener("astro:page-load", init);
+</script>

@@ -41,7 +41,7 @@ function ReportArt({ preview }: { preview: ReportPreview }) {
 					{[
 						["Mentee", preview.mentee],
 						["Date", preview.date],
-						["Length", "60 min"],
+						["Length", "30 min"],
 						["Coverage", "Full"],
 					].map(([k, v]) => (
 						<div key={k} className="flex items-baseline gap-1.5">
@@ -77,114 +77,62 @@ function ReportArt({ preview }: { preview: ReportPreview }) {
 	);
 }
 
-function TranscriptArt() {
-	const lines: [string, string, number][] = [
-		["00:00", "Railly", 82],
-		["00:41", "You", 64],
-		["02:13", "Railly", 90],
-		["03:05", "You", 48],
-		["04:30", "Railly", 72],
+function StepsArt() {
+	const steps: [string, number][] = [
+		["Ship the first change this week", 86],
+		["Rewrite the intro of your profile", 68],
+		["Ask three people for feedback", 52],
 	];
 	return (
 		<div
-			className="ed-art flex flex-col gap-2.5 bg-background p-5"
+			className="ed-art flex flex-col gap-3 bg-background p-5"
 			aria-hidden="true"
 		>
-			{lines.map(([t, who, w]) => (
+			<span className="ed-label">Next steps</span>
+			{steps.map(([label, w]) => (
 				<div
-					key={t}
-					className="grid grid-cols-[3rem_3.5rem_1fr] items-center gap-2"
+					key={label}
+					className="grid grid-cols-[18px_1fr] items-start gap-2.5"
 				>
-					<span className="font-mono text-[10.5px] text-foreground-3">{t}</span>
-					<span className="font-mono text-[10.5px] text-foreground-2">
-						{who}
-					</span>
-					<span
-						className="h-1.5 rounded-full bg-foreground/12"
-						style={{ width: `${w}%` }}
-					/>
-				</div>
-			))}
-			<span className="ed-label mt-1">Every word, corrected.</span>
-		</div>
-	);
-}
-
-function PlaybookArt() {
-	return (
-		<div
-			className="ed-art grid grid-cols-3 gap-2 bg-background p-4 sm:grid-cols-4"
-			aria-hidden="true"
-		>
-			{Array.from({ length: 12 }, (_, i) => (
-				<div
-					key={i}
-					className="flex aspect-[3/4] flex-col justify-between rounded-[3px] border border-[var(--ed-line)] bg-background-2 p-2 shadow-[2px_2px_0_var(--ed-shadow)]"
-				>
-					<span className="font-serif text-[15px] leading-none">
-						{String(i + 1).padStart(2, "0")}
-					</span>
-					<span className="flex flex-col gap-1">
-						<span className="h-1 w-full rounded-full bg-foreground/10" />
-						<span className="h-1 w-2/3 rounded-full bg-foreground/10" />
-					</span>
-				</div>
-			))}
-		</div>
-	);
-}
-
-function SkillArt() {
-	return (
-		<div
-			className="overflow-hidden rounded-[4px] bg-[#1b1915] font-mono text-[12px] leading-relaxed text-[#ebe7df] shadow-[3px_3px_0_var(--ed-shadow-2)] dark:bg-[#18160f] dark:ring-1 dark:ring-white/10"
-			aria-hidden="true"
-		>
-			<div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
-				<span className="size-2 rounded-full bg-white/20" />
-				<span className="size-2 rounded-full bg-white/20" />
-				<span className="size-2 rounded-full bg-white/20" />
-				<span className="ml-2 text-[10.5px] text-white/45">mentor skill</span>
-			</div>
-			<div className="flex flex-col gap-1 p-4">
-				<span className="text-white/45">~/.claude/skills/mentor/</span>
-				<span>
-					<span className="text-white/45">├─ </span>SKILL.md
-					<span className="text-white/40"> my advice</span>
-				</span>
-				<span>
-					<span className="text-white/45">└─ </span>report.md
-					<span className="text-white/40"> your session</span>
-				</span>
-				<span className="mt-3 text-white/45">
-					Works in Claude Code or a Claude project.
-				</span>
-			</div>
-		</div>
-	);
-}
-
-function FollowUpArt() {
-	return (
-		<div
-			className="ed-art flex flex-col items-start gap-3 bg-background p-5"
-			aria-hidden="true"
-		>
-			<span className="ed-label">Day 30</span>
-			<div className="max-w-[18rem] rounded-[4px] rounded-bl-none border border-[var(--ed-line)] bg-background-2 px-3.5 py-2.5 text-[13px] shadow-[2px_2px_0_var(--ed-shadow)]">
-				How did your next steps go?
-			</div>
-			<div className="flex flex-col gap-1.5">
-				{[70, 55, 62].map((w, i) => (
-					<span key={i} className="flex items-center gap-2">
-						<span className="size-3 rounded-[2px] border border-[var(--ed-line-2)]" />
+					<span className="mt-0.5 size-[18px] shrink-0 rounded-[3px] border border-[var(--ed-line-2)] bg-background-2 shadow-[2px_2px_0_var(--ed-shadow)]" />
+					<span className="flex min-w-0 flex-col gap-1.5">
+						<span className="text-[12.5px] leading-snug text-foreground-2">
+							{label}
+						</span>
 						<span
 							className="h-1.5 rounded-full bg-foreground/10"
-							style={{ width: `${w * 2}px` }}
+							style={{ width: `${w}%` }}
 						/>
 					</span>
-				))}
-			</div>
+				</div>
+			))}
+		</div>
+	);
+}
+
+function ResourcesArt() {
+	const links: [string, string][] = [
+		["Agent skills", "Docs"],
+		["Design engineering", "Post"],
+		["Crafter Station", "Community"],
+	];
+	return (
+		<div
+			className="ed-art flex flex-col gap-2 bg-background p-5"
+			aria-hidden="true"
+		>
+			<span className="ed-label">Resources</span>
+			{links.map(([name, note]) => (
+				<div
+					key={name}
+					className="flex items-baseline gap-2 border-t border-[var(--ed-line)] pt-2 first:border-t-0 first:pt-0"
+				>
+					<span className="font-mono text-[11.5px] text-foreground">
+						{name}
+					</span>
+					<span className="ed-label truncate">{note}</span>
+				</div>
+			))}
 		</div>
 	);
 }
@@ -200,10 +148,8 @@ export function TakeHome({
 }) {
 	const art: Record<string, ReactNode> = {
 		Report: <ReportArt preview={preview} />,
-		Transcript: <TranscriptArt />,
-		"The Playbook": <PlaybookArt />,
-		"Mentor skill": <SkillArt />,
-		"Day-30 follow-up": <FollowUpArt />,
+		"Next steps": <StepsArt />,
+		Resources: <ResourcesArt />,
 	};
 
 	return (

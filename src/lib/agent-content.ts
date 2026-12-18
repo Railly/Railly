@@ -91,7 +91,7 @@ ${highlightLinks}
 `,
 	"/contact": `# Contact Railly Hugo
 
-Start any service inquiry with a 20-minute intro call at [cal.com/railly/20min](https://cal.com/railly/20min). The canonical email address for Railly Hugo and railly.dev is [hi@railly.dev](mailto:hi@railly.dev) for speaking, press, or corrections to this website.
+For 1:1 sessions and free office hours, [request a time on the mentoring page](${canonical("/mentoring")}). For team projects, advisory or partnerships, start with a 20-minute intro call at [cal.com/railly/20min](https://cal.com/railly/20min). The canonical email address for Railly Hugo and railly.dev is [hi@railly.dev](mailto:hi@railly.dev) for speaking, press, or corrections to this website.
 
 ${serviceLinks}
 

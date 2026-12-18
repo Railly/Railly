@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { calLinks } from "@/config/booking";
 import { getAgentMarkdown } from "./agent-content";
 import { buildSchemaGraph } from "./schema";
 import { contactEvent } from "./service-events";
@@ -10,8 +11,21 @@ import {
 	services,
 } from "./services";
 
+const mentoringBooking = {
+	"office-hours": calLinks.officeHours,
+	"focus-session": calLinks.mentoring,
+} as const;
+
+const bookingLinks: Record<string, string[]> = {
+	"/mentoring": [
+		calLinks.mentoring,
+		calLinks.mentoringRegional,
+		calLinks.officeHours,
+	],
+};
+
 const actions = {
-	mentoring: ["office-hours", "deep-session", "sprint"],
+	mentoring: ["office-hours", "focus-session"],
 	advisory: ["review", "decision"],
 	workshops: [
 		"workshop",
@@ -38,7 +52,9 @@ describe("independent services", () => {
 			expect(getAgentMarkdown(`${s.path}/`)).toBe(page);
 			expect(page).toContain(s.terms);
 			expect(page).toContain(s.proof.href);
-			expect(page).toContain(BOOKING_URL);
+			for (const link of bookingLinks[s.path] ?? [BOOKING_URL]) {
+				expect(page).toContain(link);
+			}
 			expect(page).toContain("mailto:hi@railly.dev");
 			for (const index of [
 				getAgentMarkdown("/"),
@@ -48,7 +64,15 @@ describe("independent services", () => {
 				expect(index).toContain(`https://www.railly.dev${s.path}`);
 			}
 		}
-		expect(getAgentMarkdown("/mentoring")).toContain("$59");
+		const mentoring = getAgentMarkdown("/mentoring");
+		expect(mentoring).toContain("$69");
+		expect(mentoring).toContain("$49");
+		expect(mentoring).toContain(calLinks.mentoring);
+		expect(mentoring).toContain(calLinks.mentoringRegional);
+		expect(mentoring).toContain(calLinks.officeHours);
+		expect(mentoring).not.toContain(BOOKING_URL);
+		expect(mentoring).not.toContain("Deep session");
+		expect(mentoring).not.toContain("four-week sprint");
 		expect(serviceForPath("/mentoring/report")).toBeUndefined();
 	});
 
@@ -90,18 +114,25 @@ describe("independent services", () => {
 	});
 
 	test("distinct booking links map to bounded CTA events, never lead or sale events", () => {
-		const notes = new Set();
+		const notes = new Set<string>();
+		let notesActions = 0;
 		for (const key of Object.keys(actions) as (keyof typeof actions)[]) {
 			const { path } = services[key];
 			for (const action of actions[key]) {
-				const link = new URL(inquiry(action));
-				expect(link.origin + link.pathname).toBe(BOOKING_URL);
-				expect(link.searchParams.get("notes")).toBeTruthy();
-				notes.add(link.searchParams.get("notes"));
 				expect(contactEvent(`${path}/`, action)).toEqual({
 					name: "service_contact",
 					data: { page: path, action },
 				});
+				if (action === "focus-session" || action === "office-hours") {
+					expect(inquiry(action)).toBe(mentoringBooking[action]);
+					expect(inquiry(action)).not.toContain("?");
+					continue;
+				}
+				const link = new URL(inquiry(action));
+				notesActions += 1;
+				expect(link.origin + link.pathname).toBe(BOOKING_URL);
+				expect(link.searchParams.get("notes")).toBeTruthy();
+				notes.add(link.searchParams.get("notes") as string);
 			}
 			expect(contactEvent(path, "copy")?.data).toEqual({
 				page: path,
@@ -109,9 +140,12 @@ describe("independent services", () => {
 			});
 			expect(contactEvent(path, "someone@example.org")).toBeNull();
 		}
-		expect(notes.size).toBe(Object.values(actions).flat().length);
+		expect(notes.size).toBe(notesActions);
+		expect(inquiry("focus-session", calLinks.mentoringRegional)).toBe(
+			calLinks.mentoringRegional,
+		);
 		expect(contactEvent("/advisory", "custom")).toBeNull();
-		expect(contactEvent("/advisory", "sprint")).toBeNull();
+		expect(contactEvent("/advisory", "focus-session")).toBeNull();
 		expect(contactEvent("/advisory?email=example", "review")).toBeNull();
 		expect(contactEvent("/mentoring/report", "copy")).toBeNull();
 	});
